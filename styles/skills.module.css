@@ -1,0 +1,86 @@
+.section {
+ 
+    width: 100%;
+    height: 100%;
+  }
+  
+  .container {
+    max-width: 1200px;
+  }
+  
+  .mainTitle {
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #169cd5;
+  }
+  
+  .category {
+    margin-bottom: 2rem;
+  }
+  
+  .categoryTitle {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #169cd5;
+    color: #169cd5;
+  }
+  
+  .skillsGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  
+  .skillCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  
+  .skillIcon {
+    margin-bottom: 0.75rem;
+  }
+  
+  .skillName {
+    font-size: 0.875rem;
+    font-weight: 900;
+    color: #169cd5;
+    text-align: center;
+  }
+  
+  @media (max-width: 768px) {
+    .mainTitle {
+      font-size: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .categoryTitle {
+      font-size: 1.25rem;
+    }
+    
+    .skillsGrid {
+      gap: 1rem;
+    }
+    
+    .skillCard {
+      padding: 0.75rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .mainTitle {
+      font-size: 1.75rem;
+      margin-bottom: 2rem;
+    }
+    
+    .skillsGrid {
+      justify-content: center;
+    }
+  }
