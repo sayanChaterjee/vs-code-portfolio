@@ -21,6 +21,9 @@ your cursor.
   transitions. All of it respects `prefers-reduced-motion`.
 - **Project previews:** each project plays a muted demo clip when scrolled into view, and
   opens a lightbox with the full video and screenshots.
+- **Case studies:** `docs/case-studies/*.md` open as tabs on `/projects/<slug>`, with an
+  animated architecture diagram you can hover to trace, ADR-style decision cards, before/after
+  result bars, failure tests and a diff-styled "what broke" log.
 - **Resume:** `resume.pdf` embeds the Google Drive preview, with download and open-in-Drive
   links.
 - **Production basics:** strict TypeScript, ESLint (React Compiler rules), Prettier, CI,
@@ -63,10 +66,13 @@ All copy lives in [`src/content`](src/content). Components never hard-code it.
 - [`projects.ts`](src/content/projects.ts): the projects, their highlights and media.
   Demo clips and screenshots live in `public/projects/<slug>/` (a `demo.mp4`, an optional
   `demo.webm`, and a `poster.jpg`).
+- [`caseStudies.ts`](src/content/caseStudies.ts): one case study per project slug. Diagram
+  nodes sit on a column/row grid; edges marked `async` are drawn dashed.
 - Resume: set `resume.driveUrl` in `profile.ts` to a Google Drive share link. Share the file
   as "Anyone with the link can view", or the preview won't load.
 - [`files.ts`](src/content/files.ts): the "files" in the editor. Explorer, tabs, palette,
-  breadcrumbs, status bar and sitemap are all generated from it.
+  breadcrumbs, status bar and sitemap are all generated from it. Files with a `subfolder`
+  appear in a nested explorer folder and only open a tab once visited.
 
 ## Project structure
 
@@ -75,8 +81,9 @@ src/
   app/                 routes, layout, metadata routes (sitemap, robots, OG image)
   components/
     shell/             editor chrome: titlebar, activity bar, explorer, tabs, palette…
-    views/             page content (Hero, About, Skills, Projects, Contact)
+    views/             page content (Hero, About, Skills, Projects, CaseStudy, Contact, Resume)
+    case-study/        architecture diagram and case-study sections
     ui/                reusable animation primitives
   content/             all site copy and data
-  lib/                 GitHub loader, theme helpers, hooks
+  lib/                 theme helpers, highlighter, hooks
 ```

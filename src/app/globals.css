@@ -123,10 +123,16 @@
 
   --animate-blink: blink 1.06s step-end infinite;
   --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-dash: dash 1.2s linear infinite;
 
   @keyframes blink {
     50% {
       opacity: 0;
+    }
+  }
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -20;
     }
   }
   @keyframes pulse-soft {

@@ -13,7 +13,7 @@ import {
   type RefObject,
 } from 'react';
 
-import { files } from '@/content/files';
+import { defaultTabs, files } from '@/content/files';
 import { DEFAULT_THEME, isThemeId, storeTheme, type ThemeId } from '@/lib/theme';
 
 export type PaletteMode = 'files' | 'commands' | 'themes';
@@ -70,7 +70,9 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   const [explorerOpen, setExplorerOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [palette, setPalette] = useState<PaletteMode | null>(null);
-  const [closedTabs, setClosedTabs] = useState<ReadonlySet<string>>(() => new Set());
+  const [tabSet, setTabSet] = useState<ReadonlySet<string>>(
+    () => new Set([...defaultTabs, pathname]),
+  );
 
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -94,8 +96,8 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openTabs = useMemo(
-    (): string[] => files.map((f) => f.path).filter((p) => p === pathname || !closedTabs.has(p)),
-    [closedTabs, pathname],
+    (): string[] => files.map((f) => f.path).filter((p) => p === pathname || tabSet.has(p)),
+    [tabSet, pathname],
   );
 
   const closeTab = useCallback(
@@ -106,7 +108,11 @@ export function ShellProvider({ children }: { children: ReactNode }) {
         const neighbour = openTabs[index + 1] ?? openTabs[index - 1];
         if (neighbour) router.push(neighbour);
       }
-      setClosedTabs((prev) => new Set(prev).add(path));
+      setTabSet((prev) => {
+        const next = new Set(prev);
+        next.delete(path);
+        return next;
+      });
     },
     [openTabs, pathname, router],
   );
@@ -114,11 +120,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
-    if (closedTabs.has(pathname)) {
-      const next = new Set(closedTabs);
-      next.delete(pathname);
-      setClosedTabs(next);
-    }
+    if (!tabSet.has(pathname)) setTabSet(new Set(tabSet).add(pathname));
     setDrawerOpen(false);
   }
 

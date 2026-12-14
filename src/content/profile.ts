@@ -26,7 +26,7 @@ export const profile = {
 } as const;
 
 export const resume = {
-  driveUrl: '',
+  driveUrl: 'https://drive.google.com/file/d/1E23jNJdhora22o952roSTmi0DzWruhy2/view?usp=sharing',
   fileName: 'SayanChatterjee_Resume.pdf',
 } as const;
 

@@ -4,40 +4,77 @@ import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { VscChevronRight, VscEllipsis } from 'react-icons/vsc';
 
-import { files } from '@/content/files';
+import { files, type EditorFile } from '@/content/files';
 import { cn } from '@/lib/cn';
 import { useShell } from './ShellProvider';
 
-function ExplorerTree({ idPrefix }: { idPrefix: string }) {
+function FileRow({ file, depth, idPrefix }: { file: EditorFile; depth: number; idPrefix: string }) {
   const pathname = usePathname();
-  const [folderOpen, setFolderOpen] = useState(true);
+  const active = pathname === file.path;
+  return (
+    <li>
+      <Link
+        href={file.path}
+        aria-current={active ? 'page' : undefined}
+        style={{ paddingLeft: `${1.5 + depth * 0.75}rem` }}
+        className={cn(
+          'relative flex h-[26px] items-center gap-2 pr-3 text-[13px] transition-colors',
+          active ? 'text-fg-strong' : 'text-fg/80 hover:bg-hover hover:text-fg',
+        )}
+      >
+        {active && (
+          <motion.span
+            layoutId={`${idPrefix}-explorer-active`}
+            className="absolute inset-0 border-l-2 border-accent/50 bg-accent/12"
+            transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+          />
+        )}
+        <Image src={file.icon} alt="" width={16} height={16} className="relative" />
+        <span className="relative truncate">{file.name}</span>
+      </Link>
+    </li>
+  );
+}
+
+function Folder({
+  name,
+  depth,
+  bold,
+  children,
+}: {
+  name: string;
+  depth: number;
+  bold?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(true);
   const listId = useId();
 
   return (
-    <div className="flex h-full w-60 flex-col">
-      <div className="flex h-9 shrink-0 items-center justify-between px-5 text-[11px] tracking-wider text-muted uppercase">
-        Explorer
-        <VscEllipsis aria-hidden />
-      </div>
-
+    <>
       <button
         type="button"
-        onClick={() => setFolderOpen((o) => !o)}
-        aria-expanded={folderOpen}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         aria-controls={listId}
-        className="flex h-6 w-full items-center gap-1 px-1 text-[11px] font-bold tracking-wide text-fg uppercase hover:bg-hover"
+        style={{ paddingLeft: `${0.25 + depth * 0.75}rem` }}
+        className={cn(
+          'flex h-[26px] w-full items-center gap-1 hover:bg-hover',
+          bold
+            ? 'h-6 text-[11px] font-bold tracking-wide text-fg uppercase'
+            : 'text-[13px] text-fg/80 hover:text-fg',
+        )}
       >
-        <motion.span animate={{ rotate: folderOpen ? 90 : 0 }} transition={{ duration: 0.15 }}>
+        <motion.span animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.15 }}>
           <VscChevronRight aria-hidden />
         </motion.span>
-        Portfolio
+        {name}
       </button>
-
       <AnimatePresence initial={false}>
-        {folderOpen && (
+        {open && (
           <motion.ul
             id={listId}
             key="files"
@@ -47,34 +84,42 @@ function ExplorerTree({ idPrefix }: { idPrefix: string }) {
             transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
             className="overflow-hidden"
           >
-            {files.map((file) => {
-              const active = pathname === file.path;
-              return (
-                <li key={file.path}>
-                  <Link
-                    href={file.path}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'relative flex h-[26px] items-center gap-2 pr-3 pl-6 text-[13px] transition-colors',
-                      active ? 'text-fg-strong' : 'text-fg/80 hover:bg-hover hover:text-fg',
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId={`${idPrefix}-explorer-active`}
-                        className="absolute inset-0 border-l-2 border-accent/50 bg-accent/12"
-                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                      />
-                    )}
-                    <Image src={file.icon} alt="" width={16} height={16} className="relative" />
-                    <span className="relative truncate">{file.name}</span>
-                  </Link>
-                </li>
-              );
-            })}
+            {children}
           </motion.ul>
         )}
       </AnimatePresence>
+    </>
+  );
+}
+
+function ExplorerTree({ idPrefix }: { idPrefix: string }) {
+  const all: readonly EditorFile[] = files;
+  const topLevel = all.filter((file) => !file.subfolder);
+  const subfolders = [...new Set(all.flatMap((file) => (file.subfolder ? [file.subfolder] : [])))];
+
+  return (
+    <div className="flex h-full w-60 flex-col">
+      <div className="flex h-9 shrink-0 items-center justify-between px-5 text-[11px] tracking-wider text-muted uppercase">
+        Explorer
+        <VscEllipsis aria-hidden />
+      </div>
+
+      <Folder name="Portfolio" depth={0} bold>
+        {topLevel.map((file) => (
+          <FileRow key={file.path} file={file} depth={0} idPrefix={idPrefix} />
+        ))}
+        {subfolders.map((folder) => (
+          <li key={folder}>
+            <Folder name={folder} depth={1}>
+              {all
+                .filter((file) => file.subfolder === folder)
+                .map((file) => (
+                  <FileRow key={file.path} file={file} depth={1} idPrefix={idPrefix} />
+                ))}
+            </Folder>
+          </li>
+        ))}
+      </Folder>
     </div>
   );
 }

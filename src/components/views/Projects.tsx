@@ -1,14 +1,23 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
-import { VscArrowRight, VscGithubAlt, VscLinkExternal, VscLock, VscPlay } from 'react-icons/vsc';
+import {
+  VscArrowRight,
+  VscBook,
+  VscGithubAlt,
+  VscLinkExternal,
+  VscLock,
+  VscPlay,
+} from 'react-icons/vsc';
 
-import { AutoplayVideo } from '@/components/ui/AutoplayVideo';
+import { BrowserFrame } from '@/components/ui/BrowserFrame';
 import { Lightbox, type LightboxItem } from '@/components/ui/Lightbox';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
+import { findCaseStudy } from '@/content/caseStudies';
 import { profile } from '@/content/profile';
 import type { Project } from '@/content/projects';
 import { cn } from '@/lib/cn';
@@ -21,53 +30,8 @@ function lightboxItems(project: Project): LightboxItem[] {
   return items;
 }
 
-function BrowserFrame({ project, onOpen }: { project: Project; onOpen: () => void }) {
-  const { video, gallery } = project.media;
-  const cover = gallery?.[0];
-
-  return (
-    <div className="group/frame relative overflow-hidden rounded-xl border border-line bg-editor shadow-[0_24px_60px_-24px_rgb(0_0_0/0.6)]">
-      <div className="flex items-center gap-3 border-b border-line bg-sidebar px-3 py-2">
-        <div className="flex gap-1.5" aria-hidden>
-          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="size-2.5 rounded-full bg-[#febc2e]" />
-          <span className="size-2.5 rounded-full bg-[#28c840]" />
-        </div>
-        <span className="min-w-0 flex-1 truncate rounded-md bg-editor px-3 py-1 text-center font-mono text-[11px] text-muted">
-          {project.previewUrl}
-        </span>
-      </div>
-
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={`Watch the ${project.name} demo`}
-        className="relative block aspect-[16/10] w-full overflow-hidden"
-      >
-        <span className="block size-full transition-transform duration-700 ease-out group-hover/frame:scale-[1.03]">
-          {video ? (
-            <AutoplayVideo {...video} />
-          ) : cover ? (
-            <Image
-              src={cover.src}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 40rem, 100vw"
-              className="object-cover object-top"
-            />
-          ) : null}
-        </span>
-        <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover/frame:bg-black/35">
-          <span className="flex translate-y-2 items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg opacity-0 shadow-lg transition-all duration-300 group-hover/frame:translate-y-0 group-hover/frame:opacity-100 group-focus-visible/frame:opacity-100">
-            <VscPlay aria-hidden /> Watch demo
-          </span>
-        </span>
-      </button>
-    </div>
-  );
-}
-
 function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const hasCaseStudy = findCaseStudy(project.slug) !== undefined;
   const items = lightboxItems(project);
   const [open, setOpen] = useState<number | null>(null);
   const gallery = project.media.gallery ?? [];
@@ -146,12 +110,24 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             </ul>
 
             <div className="mt-6 flex flex-wrap items-center gap-2">
+              {hasCaseStudy && (
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="group/cs inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-transform hover:-translate-y-0.5"
+                >
+                  <VscBook aria-hidden /> Case study
+                  <VscArrowRight
+                    aria-hidden
+                    className="transition-transform group-hover/cs:translate-x-0.5"
+                  />
+                </Link>
+              )}
               {project.live && (
                 <a
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-transform hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/60 hover:bg-hover"
                 >
                   Live site <VscLinkExternal aria-hidden />
                 </a>
