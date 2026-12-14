@@ -7,6 +7,7 @@ export interface EditorFile {
   language: FileLanguage;
   folder: readonly string[];
   description: string;
+  subfolder?: string;
 }
 
 export const files = [
@@ -58,7 +59,29 @@ export const files = [
     folder: ['public'],
     description: 'Preview and download my resume',
   },
+  {
+    name: 'browser-editor.md',
+    path: '/projects/browser-editor',
+    icon: '/logos/markdown_icon.svg',
+    language: 'Markdown',
+    folder: ['docs', 'case-studies'],
+    description: 'Case study: event-driven microservices for a browser code editor',
+    subfolder: 'case-studies',
+  },
+  {
+    name: 'careerpath.md',
+    path: '/projects/careerpath',
+    icon: '/logos/markdown_icon.svg',
+    language: 'Markdown',
+    folder: ['docs', 'case-studies'],
+    description: 'Case study: resume skills, career paths and an AI planning agent',
+    subfolder: 'case-studies',
+  },
 ] as const satisfies readonly EditorFile[];
+
+export const defaultTabs: readonly string[] = files
+  .filter((file: EditorFile) => !file.subfolder)
+  .map((file) => file.path);
 
 export function findFile(pathname: string): EditorFile | undefined {
   return files.find((file) => file.path === pathname);
