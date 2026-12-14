@@ -1,0 +1,98 @@
+export interface ProjectMedia {
+  video?: { mp4: string; webm?: string; poster: string };
+  gallery?: readonly { src: string; alt: string }[];
+}
+
+export interface Project {
+  slug: string;
+  name: string;
+  tagline: string;
+  period: string;
+  status?: string;
+  stack: readonly string[];
+  points: readonly string[];
+  live?: string;
+  repo?: string;
+  private?: boolean;
+  previewUrl: string;
+  media: ProjectMedia;
+}
+
+export const projects: readonly Project[] = [
+  {
+    slug: 'browser-editor',
+    name: 'Browser Editor',
+    tagline:
+      'A browser-based HTML/CSS/JS editor with timed coding contests, built as an event-driven microservice system.',
+    period: 'Jan 2026 – Mar 2026',
+    stack: [
+      'Next.js',
+      'TypeScript',
+      'Express',
+      'Kafka',
+      'Redis',
+      'MongoDB',
+      'Docker',
+      'k6',
+      'Prometheus',
+    ],
+    points: [
+      'Four TypeScript microservices (gateway, identity, code, contest), each with its own database, talking over Kafka with versioned event contracts, idempotent consumers and a dead-letter topic.',
+      'Gateway p95 latency cut 85% (224 → 34 ms) with a Redis session cache whose explicit revocation enforces bans instantly.',
+      'Redis write-behind saves took autosave p95 from 1.78 s to ~195 ms and cut MongoDB queries ~10× for 100 users.',
+      'Failure-injection tests under load: a Redis outage went from 100% save failures to ≤10% via MongoDB fallbacks.',
+    ],
+    live: 'https://browser-editor-cyan.vercel.app',
+    repo: 'https://github.com/sayanChaterjee/browser-editor',
+    previewUrl: 'browser-editor-cyan.vercel.app',
+    media: {
+      video: {
+        mp4: '/projects/browser-editor/demo.mp4',
+        webm: '/projects/browser-editor/demo.webm',
+        poster: '/projects/browser-editor/poster.jpg',
+      },
+      gallery: [
+        {
+          src: '/projects/browser-editor/editor.jpg',
+          alt: 'Browser Editor: code editor with live preview',
+        },
+        { src: '/projects/browser-editor/admin.jpg', alt: 'Browser Editor: contest admin console' },
+        { src: '/projects/browser-editor/landing.jpg', alt: 'Browser Editor: landing page' },
+      ],
+    },
+  },
+  {
+    slug: 'careerpath',
+    name: 'CareerPath',
+    tagline:
+      'Turns a resume into evidenced skills, measures the gap to a target role and plans the shortest realistic route there.',
+    period: 'Oct 2026 – Present',
+    status: 'In progress',
+    stack: [
+      'Next.js',
+      'TypeScript',
+      'Express',
+      'PostgreSQL',
+      'pgvector',
+      'Redis',
+      'BullMQ',
+      'LLMs',
+    ],
+    points: [
+      'Hybrid LLM + keyword skill extraction with schema-validated JSON, processed asynchronously on a Redis-backed job queue.',
+      'A 19,335-skill taxonomy merged from ESCO, O*NET, Wikidata and Stack Overflow, with 113,417 aliases.',
+      'Career paths ranked over a weighted role graph with recursive SQL, at 6.3 ms p95 per query.',
+      'A tool-calling agent with a validator writes week-by-week learning plans; the API serves 400 reads/s at 25 ms p95.',
+    ],
+    live: 'https://career-path-eight-eta.vercel.app',
+    private: true,
+    previewUrl: 'career-path-eight-eta.vercel.app',
+    media: {
+      video: {
+        mp4: '/projects/careerpath/demo.mp4',
+        webm: '/projects/careerpath/demo.webm',
+        poster: '/projects/careerpath/poster.jpg',
+      },
+    },
+  },
+];

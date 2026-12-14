@@ -1,0 +1,65 @@
+export type FileLanguage = 'TypeScript JSX' | 'HTML' | 'CSS' | 'JavaScript' | 'Markdown' | 'PDF';
+
+export interface EditorFile {
+  name: string;
+  path: string;
+  icon: string;
+  language: FileLanguage;
+  folder: readonly string[];
+  description: string;
+}
+
+export const files = [
+  {
+    name: 'home.tsx',
+    path: '/',
+    icon: '/logos/react_icon.svg',
+    language: 'TypeScript JSX',
+    folder: ['src', 'app'],
+    description: 'Introduction',
+  },
+  {
+    name: 'about.html',
+    path: '/about',
+    icon: '/logos/html_icon.svg',
+    language: 'HTML',
+    folder: ['src', 'pages'],
+    description: 'Who I am and what I focus on',
+  },
+  {
+    name: 'contact.css',
+    path: '/contact',
+    icon: '/logos/css_icon.svg',
+    language: 'CSS',
+    folder: ['src', 'styles'],
+    description: 'Ways to reach me',
+  },
+  {
+    name: 'projects.js',
+    path: '/projects',
+    icon: '/logos/js_icon.svg',
+    language: 'JavaScript',
+    folder: ['src', 'data'],
+    description: 'Things I have built',
+  },
+  {
+    name: 'skills.md',
+    path: '/skills',
+    icon: '/logos/markdown_icon.svg',
+    language: 'Markdown',
+    folder: ['docs'],
+    description: 'Languages, frameworks and tools',
+  },
+  {
+    name: 'resume.pdf',
+    path: '/resume',
+    icon: '/logos/pdf_icon.svg',
+    language: 'PDF',
+    folder: ['public'],
+    description: 'Preview and download my resume',
+  },
+] as const satisfies readonly EditorFile[];
+
+export function findFile(pathname: string): EditorFile | undefined {
+  return files.find((file) => file.path === pathname);
+}
