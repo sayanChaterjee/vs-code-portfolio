@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import Link from 'next/link';
 import type { PointerEvent } from 'react';
-import { VscArrowRight, VscCircleFilled } from 'react-icons/vsc';
+import { VscArrowRight, VscCircleFilled, VscCloudDownload } from 'react-icons/vsc';
 
 import { useShell } from '@/components/shell/ShellProvider';
 import { DotField } from '@/components/ui/DotField';
@@ -11,7 +11,9 @@ import { Kbd } from '@/components/ui/Kbd';
 import { SplitText } from '@/components/ui/SplitText';
 import { TextRotator } from '@/components/ui/TextRotator';
 import { TypedCode } from '@/components/ui/TypedCode';
-import { profile } from '@/content/profile';
+import { profile, resume } from '@/content/profile';
+import { projects } from '@/content/projects';
+import { driveLinks } from '@/lib/drive';
 import { highlight } from '@/lib/highlight';
 import { useModKey } from '@/lib/useModKey';
 
@@ -30,6 +32,8 @@ const sayan: Developer = {
 // ship it 🚀
 export default build(sayan);
 `);
+
+const resumeLinks = driveLinks(resume.driveUrl);
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -78,7 +82,7 @@ export function Hero() {
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      <div className="mx-auto grid min-h-[calc(100dvh-7.5rem)] max-w-6xl items-center gap-14 px-6 py-14 md:px-12 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] @5xl:gap-10 @5xl:py-20">
+      <div className="mx-auto grid min-h-[calc(100dvh-7.5rem)] max-w-6xl items-center gap-14 px-6 py-14 md:px-12 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] @5xl:gap-10 @5xl:py-10">
         <div>
           <motion.p
             className="mb-5 font-mono text-sm text-syn-comment"
@@ -90,7 +94,7 @@ export function Hero() {
           </motion.p>
 
           <h1 className="text-[clamp(3rem,13cqw,6.25rem)] leading-[0.95] font-semibold tracking-[-0.02em] text-fg-strong @5xl:text-[clamp(3rem,8.5cqw,6.25rem)]">
-            <SplitText text={profile.firstName} className="block" delay={0.1} />
+            <SplitText text={profile.firstName} className="block" delay={0.1} />{' '}
             <SplitText
               text={profile.lastName}
               delay={0.3}
@@ -127,7 +131,7 @@ export function Hero() {
           </motion.ul>
 
           <motion.div
-            className="mt-10 flex flex-wrap items-center gap-3"
+            className="mt-7 flex flex-wrap items-center gap-3"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 1.1, ease }}
@@ -142,6 +146,16 @@ export function Hero() {
                 aria-hidden
               />
             </Link>
+            {resumeLinks && (
+              <a
+                href={resumeLinks.download}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-accent/60 bg-accent/10 px-5 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
+              >
+                <VscCloudDownload aria-hidden /> Download resume
+              </a>
+            )}
             <Link
               href="/contact"
               className="inline-flex items-center gap-2 rounded-lg border border-line px-5 py-2.5 text-sm font-medium text-fg transition-colors hover:border-accent/60 hover:bg-hover"
@@ -156,6 +170,39 @@ export function Hero() {
               <Kbd>{modKey}K</Kbd> to jump anywhere
             </button>
           </motion.div>
+
+          <motion.ul
+            aria-label="Featured projects"
+            className="mt-5 grid gap-3 @xl:grid-cols-2"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1.2, ease }}
+          >
+            {projects.map((project) => (
+              <li key={project.slug}>
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="group block h-full rounded-lg border border-line bg-sidebar/70 p-4 backdrop-blur transition-colors hover:border-accent/60"
+                >
+                  <span className="flex items-center justify-between gap-2 font-semibold text-fg-strong">
+                    {project.name}
+                    <VscArrowRight
+                      className="text-accent transition-transform group-hover:translate-x-1"
+                      aria-hidden
+                    />
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted">
+                    {project.brief}
+                  </span>
+                  {project.proof.map((line) => (
+                    <span key={line} className="mt-1.5 block font-mono text-[11px] text-accent">
+                      {line}
+                    </span>
+                  ))}
+                </Link>
+              </li>
+            ))}
+          </motion.ul>
         </div>
 
         <TiltCard>

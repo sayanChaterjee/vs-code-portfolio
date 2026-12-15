@@ -7,6 +7,8 @@ export interface Project {
   slug: string;
   name: string;
   tagline: string;
+  brief: string;
+  proof: readonly string[];
   period: string;
   status?: string;
   stack: readonly string[];
@@ -18,12 +20,17 @@ export interface Project {
   media: ProjectMedia;
 }
 
+export const BROWSER_EDITOR_REPO_URL = 'https://github.com/sayanChaterjee/browser-editor';
+export const CAREERPATH_REPO_URL = 'https://github.com/sayanChaterjee/career_path';
+
 export const projects: readonly Project[] = [
   {
     slug: 'browser-editor',
     name: 'Browser Editor',
     tagline:
       'A browser-based HTML/CSS/JS editor with timed coding contests, built as an event-driven microservice system.',
+    brief: 'Browser-based HTML/CSS/JS editor with live preview and timed coding contests.',
+    proof: ['autosave p95 1.78 s → ~195 ms', '4.13% → 0% failed requests'],
     period: 'Jan 2026 – Mar 2026',
     stack: [
       'Next.js',
@@ -39,11 +46,11 @@ export const projects: readonly Project[] = [
     points: [
       'Four TypeScript microservices (gateway, identity, code, contest), each with its own database, talking over Kafka with versioned event contracts, idempotent consumers and a dead-letter topic.',
       'Gateway p95 latency cut 85% (224 → 34 ms) with a Redis session cache whose explicit revocation enforces bans instantly.',
-      'Redis write-behind saves took autosave p95 from 1.78 s to ~195 ms and cut MongoDB queries ~10× for 100 users.',
+      'Redis write-behind saves took autosave p95 from 1.78 s to ~195 ms and cut MongoDB queries 9.7× for 100 users.',
       'Failure-injection tests under load: a Redis outage went from 100% save failures to ≤10% via MongoDB fallbacks.',
     ],
     live: 'https://browser-editor-cyan.vercel.app',
-    repo: 'https://github.com/sayanChaterjee/browser-editor',
+    repo: BROWSER_EDITOR_REPO_URL,
     previewUrl: 'browser-editor-cyan.vercel.app',
     media: {
       video: {
@@ -66,6 +73,8 @@ export const projects: readonly Project[] = [
     name: 'CareerPath',
     tagline:
       'Turns a resume into evidenced skills, measures the gap to a target role and plans the shortest realistic route there.',
+    brief: 'Turns a resume into evidenced skills, a skill gap and a week-by-week learning plan.',
+    proof: ['8/8 valid agent plans vs 0/8 one-shot', '91.9% extraction F1 (8 resumes)'],
     period: 'Oct 2026 – Present',
     status: 'In progress',
     stack: [
@@ -85,7 +94,7 @@ export const projects: readonly Project[] = [
       'A tool-calling agent with a validator writes week-by-week learning plans; the API serves 400 reads/s at 25 ms p95.',
     ],
     live: 'https://career-path-eight-eta.vercel.app',
-    private: true,
+    repo: CAREERPATH_REPO_URL,
     previewUrl: 'career-path-eight-eta.vercel.app',
     media: {
       video: {

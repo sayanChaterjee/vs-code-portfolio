@@ -14,7 +14,7 @@ function Word({
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.22, 1]);
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return (
     <>
       <motion.span style={{ opacity }}>{children}</motion.span>{' '}
@@ -34,18 +34,11 @@ export function ScrollHighlight({ text, className }: { text: string; className?:
 
   return (
     <p ref={ref} className={className}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {words.map((word, i) => (
-          <Word
-            key={i}
-            progress={scrollYProgress}
-            range={[i / words.length, (i + 1) / words.length]}
-          >
-            {word}
-          </Word>
-        ))}
-      </span>
+      {words.map((word, i) => (
+        <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
+          {word}
+        </Word>
+      ))}
     </p>
   );
 }

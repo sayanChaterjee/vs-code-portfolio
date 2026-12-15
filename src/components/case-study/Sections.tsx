@@ -17,9 +17,11 @@ export function SectionTitle({ id, index, title }: { id: string; index: number; 
         id={id}
         className="mb-6 flex scroll-mt-8 items-baseline gap-3 text-2xl font-semibold tracking-tight text-fg-strong md:text-3xl"
       >
-        <span className="font-mono text-sm font-normal text-syn-keyword">
-          ## {String(index).padStart(2, '0')}
-        </span>
+        <span
+          aria-hidden
+          data-text={`## ${String(index).padStart(2, '0')}`}
+          className="font-mono text-sm font-normal text-syn-keyword before:content-[attr(data-text)]"
+        />
         {title}
       </h2>
     </Reveal>
@@ -215,7 +217,17 @@ export function Results({ results }: { results: CaseStudy['results'] }) {
           })}
         </ul>
       </SpotlightCard>
-      <p className="mt-3 text-xs text-muted">{results.note}</p>
+      <p className="mt-3 text-xs text-muted">
+        {results.note}{' '}
+        <a
+          href={results.source.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent underline underline-offset-2"
+        >
+          {results.source.label}
+        </a>
+      </p>
     </div>
   );
 }

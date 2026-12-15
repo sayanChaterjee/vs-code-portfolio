@@ -67,7 +67,13 @@ function route(a: Box, b: Box) {
   };
 }
 
-export function ArchitectureDiagram({ diagram, caption }: { diagram: Diagram; caption: string }) {
+interface ArchitectureDiagramProps {
+  diagram: Diagram;
+  alt: string;
+  caption: string;
+}
+
+export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagramProps) {
   const { editorRef } = useShell();
   const ref = useRef<SVGSVGElement>(null);
   const inView = useInView(ref, { root: editorRef, once: true, amount: 0.15 });
@@ -98,6 +104,18 @@ export function ArchitectureDiagram({ diagram, caption }: { diagram: Diagram; ca
     );
   const edgeLit = (from: string, to: string) => focus === null || focus === from || focus === to;
 
+  const describe = (node: DiagramNode) => {
+    const targets = edges.filter((e) => e.from.id === node.id).map((e) => e.to.label);
+    const sources = edges.filter((e) => e.to.id === node.id).map((e) => e.from.label);
+    return [
+      `${node.label}: ${node.detail}`,
+      targets.length > 0 && `connects to ${targets.join(', ')}`,
+      sources.length > 0 && `receives from ${sources.join(', ')}`,
+    ]
+      .filter(Boolean)
+      .join('; ');
+  };
+
   const kinds = [...new Set(diagram.nodes.map((n) => n.kind))];
   const show = inView || reduce;
 
@@ -105,7 +123,7 @@ export function ArchitectureDiagram({ diagram, caption }: { diagram: Diagram; ca
     <figure className="overflow-hidden rounded-xl border border-line bg-editor">
       <div className="flex items-center justify-between border-b border-line bg-sidebar px-4 py-2 font-mono text-[11px] text-muted">
         <span>architecture.svg</span>
-        <span className="hidden md:inline">hover a node to trace it</span>
+        <span className="hidden md:inline">hover or tab to a node to trace it</span>
         <span className="md:hidden">swipe to explore →</span>
       </div>
 
@@ -114,13 +132,10 @@ export function ArchitectureDiagram({ diagram, caption }: { diagram: Diagram; ca
           ref={ref}
           viewBox={`0 0 ${width} ${height}`}
           className="block h-auto w-full min-w-[720px] p-4 font-mono"
-          role="img"
-          aria-labelledby={`${markerId}-title`}
+          role="group"
+          aria-label={alt}
           onPointerLeave={() => setFocus(null)}
         >
-          <title id={`${markerId}-title`}>
-            {`Architecture: ${diagram.nodes.map((n) => n.label).join(', ')}`}
-          </title>
           <defs>
             <marker
               id={`${markerId}-arrow`}
@@ -145,6 +160,7 @@ export function ArchitectureDiagram({ diagram, caption }: { diagram: Diagram; ca
             return (
               <g
                 key={edge.key}
+                aria-hidden
                 className="transition-opacity duration-300"
                 style={{ opacity: lit ? 1 : 0.12 }}
               >
@@ -213,9 +229,8 @@ export function ArchitectureDiagram({ diagram, caption }: { diagram: Diagram; ca
               <motion.g
                 key={node.id}
                 tabIndex={0}
-                role="button"
-                aria-label={`${node.label}: ${node.detail}`}
-                aria-pressed={focus === node.id}
+                role="img"
+                aria-label={describe(node)}
                 onPointerEnter={() => setFocus(node.id)}
                 onFocus={() => setFocus(node.id)}
                 onBlur={() => setFocus(null)}

@@ -25,7 +25,7 @@ const bio =
   'Hey! I’m a computer science undergrad from Kolkata who loves building systems end to end: event-driven microservices, caching layers that make things fast, data pipelines and, lately, AI-powered products. I care about measuring what I ship, from p95 latency to model accuracy.';
 
 const Tag = ({ children }: { children: string }) => (
-  <p className="font-mono text-xs text-syn-var/70">{children}</p>
+  <p className="font-mono text-xs text-syn-var">{children}</p>
 );
 
 const SectionTitle = ({ id, children }: { id: string; children: string }) => (

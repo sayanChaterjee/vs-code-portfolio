@@ -56,7 +56,7 @@ export function Skills() {
                 <span
                   className={cn(
                     'ml-1.5 font-mono text-[10px]',
-                    active ? 'opacity-70' : 'opacity-50',
+                    active ? 'opacity-100' : 'opacity-50',
                   )}
                 >
                   {countFor(f)}

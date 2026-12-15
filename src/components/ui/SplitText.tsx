@@ -17,13 +17,12 @@ export function SplitText({ text, className, delay = 0, stagger = 0.035 }: Split
         {Array.from(text).map((char, i) => (
           <motion.span
             key={i}
-            className="inline-block whitespace-pre"
+            data-text={char}
+            className="inline-block whitespace-pre before:content-[attr(data-text)]"
             initial={{ y: '110%', rotate: 6 }}
             animate={{ y: '0%', rotate: 0 }}
             transition={{ duration: 0.8, delay: delay + i * stagger, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {char}
-          </motion.span>
+          />
         ))}
       </span>
     </span>

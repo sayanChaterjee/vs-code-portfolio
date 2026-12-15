@@ -40,7 +40,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
     <Reveal>
       <SpotlightCard className="@container relative p-5 md:p-7">
-        <div className="grid items-start gap-8 @3xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-8 @3xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className={cn('space-y-3', index % 2 === 1 && '@3xl:order-last')}>
             <BrowserFrame project={project} onOpen={() => setOpen(0)} />
             {gallery.length > 0 && (

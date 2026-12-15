@@ -107,7 +107,7 @@ function Outline() {
                   current ? 'text-fg-strong' : 'text-muted hover:text-fg',
                 )}
               >
-                <span className="font-mono text-[11px] text-syn-keyword/70">
+                <span className="font-mono text-[11px] text-syn-keyword">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 {section.title}
@@ -165,7 +165,7 @@ export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
         description={study.summary}
       />
 
-      <div className="grid gap-10 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] @4xl:items-center">
+      <div className="grid grid-cols-1 gap-10 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] @4xl:items-center">
         <Reveal className="space-y-6">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
             <Meta label="Role" value={study.role} />
@@ -221,7 +221,7 @@ export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
         <Metrics metrics={study.metrics} />
       </div>
 
-      <div className="mt-20 grid gap-12 @6xl:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="mt-20 grid grid-cols-1 gap-12 @6xl:grid-cols-[11rem_minmax(0,1fr)]">
         <aside className="hidden @6xl:block">
           <Outline />
         </aside>
@@ -241,9 +241,16 @@ export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
           <section aria-labelledby="architecture">
             <SectionTitle id="architecture" index={n('architecture')} title="Architecture" />
             <Reveal>
-              <ArchitectureDiagram diagram={study.diagram} caption={study.diagramCaption} />
+              <ArchitectureDiagram
+                diagram={study.diagram}
+                alt={study.diagramAlt}
+                caption={study.diagramCaption}
+              />
             </Reveal>
-            <h3 className="mt-12 mb-6 font-mono text-sm text-syn-var">### {study.flowTitle}</h3>
+            <h3 className="mt-12 mb-6 font-mono text-sm text-syn-var">
+              <span aria-hidden className="before:content-['###_']" />
+              {study.flowTitle}
+            </h3>
             <Flow steps={study.flow} />
           </section>
 
