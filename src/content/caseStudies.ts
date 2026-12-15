@@ -1,3 +1,5 @@
+import { BROWSER_EDITOR_REPO_URL, CAREERPATH_REPO_URL } from './projects';
+
 export type NodeKind = 'client' | 'edge' | 'service' | 'store' | 'stream' | 'external';
 
 export interface DiagramNode {
@@ -65,6 +67,7 @@ export interface CaseStudy {
   metrics: readonly Metric[];
   problem: readonly string[];
   diagram: Diagram;
+  diagramAlt: string;
   diagramCaption: string;
   flowTitle: string;
   flow: readonly { title: string; body: string }[];
@@ -73,6 +76,7 @@ export interface CaseStudy {
     intro: string;
     items: readonly Result[];
     note: string;
+    source: { label: string; href: string };
   };
   resilience: {
     intro: string;
@@ -99,7 +103,7 @@ export const caseStudies: readonly CaseStudy[] = [
         detail: '224 ms → 34 ms with a Redis session cache',
       },
       {
-        value: 9.6,
+        value: 9.7,
         decimals: 1,
         suffix: '×',
         label: 'fewer MongoDB queries',
@@ -195,6 +199,8 @@ export const caseStudies: readonly CaseStudy[] = [
         { from: 'code', to: 'redis', async: true },
       ],
     },
+    diagramAlt:
+      'Browser Editor architecture: Next.js proxy, API gateway, identity, code and contest services, Redis, MongoDB, Kafka',
     diagramCaption:
       'Each service owns its database. Events are written in the same transaction as the change, relayed to Kafka, and consumed idempotently; poison messages go to a shared dead-letter topic.',
     flowTitle: 'A save, end to end',
@@ -317,7 +323,11 @@ export const caseStudies: readonly CaseStudy[] = [
         { label: 'Failed requests', before: 4.13, after: 0, unit: '%' },
         { label: 'Throughput', before: 24, after: 44.4, unit: 'req/s', higherIsBetter: true },
       ],
-      note: 'Per-run details live in loadtest/results in the repository.',
+      note: 'Per-run details are published with the code:',
+      source: {
+        label: 'load-test results',
+        href: `${BROWSER_EDITOR_REPO_URL}/tree/main/loadtest/results`,
+      },
     },
     resilience: {
       intro:
@@ -389,7 +399,7 @@ export const caseStudies: readonly CaseStudy[] = [
         decimals: 1,
         suffix: '%',
         label: 'extraction F1',
-        detail: 'hybrid LLM + keyword, 0% unsupported quotes',
+        detail: 'hybrid LLM + keyword on 8 resumes, 0% unsupported quotes',
       },
       {
         value: 6.3,
@@ -483,6 +493,8 @@ export const caseStudies: readonly CaseStudy[] = [
         { from: 'taxonomy', to: 'pg', label: 'import', async: true },
       ],
     },
+    diagramAlt:
+      'CareerPath architecture: Next.js web app, Express API, Redis cache, Redis queue, worker, LLM pool, PostgreSQL, skills taxonomy',
     diagramCaption:
       'One codebase runs as API, worker or both (ROLE=api|worker|all), because free hosting has no separate worker. Postgres is the source of truth; Redis only delivers jobs, and a sweeper re-queues anything stuck for 15 minutes.',
     flowTitle: 'From resume to plan',
@@ -588,13 +600,13 @@ export const caseStudies: readonly CaseStudy[] = [
           afterLabel: '8/8 agent',
         },
         {
-          label: 'Next move in top 3',
+          label: 'Next move, hit@3 (Jaccard-similarity baseline)',
           before: 21.2,
           after: 36.4,
           unit: '%',
           higherIsBetter: true,
-          beforeLabel: '21.2% Jaccard',
-          afterLabel: '36.4%',
+          beforeLabel: '21.2% hit@3',
+          afterLabel: '36.4% hit@3',
         },
         {
           label: 'Essentials scheduled',
@@ -615,7 +627,8 @@ export const caseStudies: readonly CaseStudy[] = [
           afterLabel: '65.9%',
         },
       ],
-      note: 'Reports with 95% intervals are in the repository; many differences between methods sit inside them, and the README says so.',
+      note: 'Many differences between methods sit inside their 95% intervals. The full reports give them:',
+      source: { label: 'eval reports', href: `${CAREERPATH_REPO_URL}/tree/main/docs` },
     },
     resilience: {
       intro: 'When something runs out or goes down, users get a worse answer, never an error page.',

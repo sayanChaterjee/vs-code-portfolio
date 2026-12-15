@@ -26,14 +26,13 @@ export function TextRotator({ words, interval = 2600, className }: TextRotatorPr
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={words[index]}
-            className="inline-block whitespace-nowrap"
+            data-text={words[index]}
+            className="inline-block whitespace-nowrap before:content-[attr(data-text)]"
             initial={{ y: '60%', opacity: 0, filter: 'blur(6px)' }}
             animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
             exit={{ y: '-60%', opacity: 0, filter: 'blur(6px)' }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {words[index]}
-          </motion.span>
+          />
         </AnimatePresence>
       </span>
     </span>

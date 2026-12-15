@@ -13,7 +13,7 @@
   --hover: #171b26;
   --fg: #d5d9e3;
   --fg-strong: #f4f6fb;
-  --muted: #6b7386;
+  --muted: #8a93a8;
   --accent: #82aaff;
   --accent-2: #c3e88d;
   --accent-fg: #0b0e15;
@@ -27,7 +27,7 @@
   --syn-type: #ffcb6b;
   --syn-num: #f78c6c;
   --syn-punct: #89ddff;
-  --syn-comment: #4d576b;
+  --syn-comment: #7f8aa1;
   --logo-mono-filter: invert(1);
 }
 
@@ -43,7 +43,7 @@
   --hover: #2b3036;
   --fg: #e1e4e8;
   --fg-strong: #ffffff;
-  --muted: #8b949e;
+  --muted: #9aa3ad;
   --accent: #79b8ff;
   --accent-2: #85e89d;
   --accent-fg: #0d1117;
@@ -57,7 +57,7 @@
   --syn-type: #79b8ff;
   --syn-num: #79b8ff;
   --syn-punct: #e1e4e8;
-  --syn-comment: #6a737d;
+  --syn-comment: #959eaa;
   --logo-mono-filter: invert(1);
 }
 
@@ -73,7 +73,7 @@
   --hover: #e9e9ee;
   --fg: #2a2f3a;
   --fg-strong: #0b0e15;
-  --muted: #70778a;
+  --muted: #5a6174;
   --accent: #3461e0;
   --accent-2: #12805c;
   --accent-fg: #ffffff;
@@ -87,7 +87,7 @@
   --syn-type: #a3610b;
   --syn-num: #c2510e;
   --syn-punct: #3d4351;
-  --syn-comment: #9aa0ae;
+  --syn-comment: #656b7b;
   --logo-mono-filter: none;
 }
 

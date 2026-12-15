@@ -151,7 +151,7 @@ export function EditorPane({ children }: { children: ReactNode }) {
         <div className="relative flex min-h-full">
           <div
             aria-hidden
-            className="sticky left-0 hidden w-14 shrink-0 bg-editor pr-4 text-right font-mono text-xs text-muted/50 select-none md:block"
+            className="sticky left-0 hidden w-14 shrink-0 bg-editor pr-4 text-right font-mono text-xs text-syn-comment select-none md:block"
           >
             {Array.from({ length: lineCount }, (_, i) => (
               <div key={i} className="h-6 leading-6">

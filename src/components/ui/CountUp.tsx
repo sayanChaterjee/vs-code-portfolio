@@ -36,7 +36,7 @@ export function CountUp({
       duration,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (n) => {
-        el.textContent = `${prefix}${format(n, decimals)}${suffix}`;
+        el.dataset.text = `${prefix}${format(n, decimals)}${suffix}`;
       },
     });
     return () => controls.stop();
@@ -44,9 +44,7 @@ export function CountUp({
 
   return (
     <span className="tabular-nums">
-      <span ref={ref} aria-hidden>
-        {final}
-      </span>
+      <span ref={ref} aria-hidden data-text={final} className="before:content-[attr(data-text)]" />
       <span className="sr-only">{final}</span>
     </span>
   );

@@ -106,7 +106,7 @@ export function TypedCode({ lines, speed = 2, startDelay = 500, className }: Typ
                 aria-hidden
                 className={cn(
                   'w-8 shrink-0 pr-4 text-right select-none',
-                  li === caretLine ? 'text-fg/70' : 'text-muted/40',
+                  li === caretLine ? 'text-fg' : 'text-syn-comment',
                 )}
               >
                 {li + 1}
