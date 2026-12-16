@@ -62,10 +62,16 @@ export const projects: readonly Project[] = [
       gallery: [
         {
           src: '/projects/browser-editor/editor.jpg',
-          alt: 'Browser Editor: code editor with live preview',
+          alt: 'Browser Editor with HTML on the left and the live preview on the right',
         },
-        { src: '/projects/browser-editor/admin.jpg', alt: 'Browser Editor: contest admin console' },
-        { src: '/projects/browser-editor/landing.jpg', alt: 'Browser Editor: landing page' },
+        {
+          src: '/projects/browser-editor/admin.jpg',
+          alt: 'Contest entries with each student’s rank, score, time and strikes',
+        },
+        {
+          src: '/projects/browser-editor/landing.jpg',
+          alt: 'Browser Editor home page with a demo of the editor',
+        },
       ],
     },
   },

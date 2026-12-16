@@ -98,7 +98,7 @@ export const caseStudies: readonly CaseStudy[] = [
       'A browser-based HTML/CSS/JS editor with live preview and timed coding contests. I rebuilt its backend as four event-driven services, then load-tested and broke it on purpose until the numbers held.',
     role: 'Solo: design, backend, frontend, infra',
     timeline: 'Jan – Mar 2026',
-    scope: '4 services · 16 ADRs · 142 automated tests · 61-check smoke test',
+    scope: '4 services · 16 ADRs · 151 automated tests · 64-check smoke test',
     metrics: [
       {
         value: 85,
@@ -388,11 +388,11 @@ export const caseStudies: readonly CaseStudy[] = [
       rows: [
         {
           title: 'Fair entries',
-          body: 'Each participant gets exactly one entry. Submissions retry when the server is busy, and if a browser never submits, the server submits the last saved code.',
+          body: 'Each participant gets exactly one entry. Submissions retry when the server is busy, and if a browser never submits, the server submits the last saved code. Entries can’t load files from other sites unless the contest allows it, so they can’t change after they’re submitted.',
         },
         {
           title: 'Server-side limits',
-          body: 'The server measures the time taken and enforces the four-strike limit. Typing, pasting and similarity signals are evidence for a reviewer, not an automatic verdict.',
+          body: 'The server measures the time taken and enforces a strike limit set for each contest. Typing, pasting and similarity signals are evidence for a reviewer, not an automatic verdict.',
         },
         {
           title: 'Manual grading',
@@ -436,6 +436,18 @@ export const caseStudies: readonly CaseStudy[] = [
         found:
           'A test with an unreachable service returned 40 errors in a row, and the breaker never opened. The code-service fallback could also have made a failed save look successful.',
         fix: 'The breaker now opens when a service is unreachable and recovers by itself, and a failed save is always reported as failed.',
+      },
+      {
+        title: 'The save that erased another save',
+        found:
+          'Pressing Save during an autosave could lose an edit. One route locked the project by name and the other by ID, so both could write at once.',
+        fix: 'Both routes now share one lock per project, and a save waits briefly for the other to finish. A test reproduces the race.',
+      },
+      {
+        title: 'Every heartbeat counted more than once',
+        found:
+          'During contests the editor reports typing activity every 15 seconds. The proxy failed on the empty 204 reply, so the editor thought each report was lost and sent it again. Typing 10 characters was recorded as 40.',
+        fix: 'The proxy now passes empty replies through correctly, and the same test records 10.',
       },
     ],
     next: [
