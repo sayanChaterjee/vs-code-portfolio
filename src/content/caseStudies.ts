@@ -228,6 +228,20 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     decisions: [
       {
+        ref: 'ADR 0010',
+        title: 'Run untrusted code in a sandboxed frame, behind a strict CSP',
+        context:
+          'The editor runs code that users write, and admins and judges open other people’s entries. An inline srcdoc preview inherits the app’s CSP, so a strict policy would have blocked the user’s own scripts.',
+        choice:
+          'Previews load a separate page in an iframe sandboxed without allow-same-origin, so user code can’t reach the app’s cookies, storage or DOM. App pages get a nonce-based CSP with no unsafe-inline scripts. Contest entries can’t make network requests, and outside files are blocked unless the contest allows them.',
+        tradeoff:
+          'Every page renders per request to carry its nonce. The preview page still shares the app’s origin, so the sandbox is what isolates user code; a separate origin is the stronger next step.',
+        rejected: [
+          'A looser policy on editor and admin pages',
+          'Hash-based CSP: pages render per request anyway',
+        ],
+      },
+      {
         ref: 'ADR 0002',
         title: 'Validate sessions through a Redis cache with explicit revocation',
         context:
@@ -258,7 +272,7 @@ export const caseStudies: readonly CaseStudy[] = [
         context:
           'Services trusted plain x-user-* headers behind one shared secret that had already been misconfigured in production twice.',
         choice:
-          'The gateway signs a 60-second EdDSA token per request, scoped to the receiving service. Only the gateway holds the private key; a mismatched key pair refuses to start.',
+          'The gateway signs a 60-second EdDSA token per request, scoped to the receiving service. Only the gateway holds the private key; a mismatched key pair refuses to start. The token also carries the user’s role (ADR 0013), so no service keeps its own admin list.',
         tradeoff:
           'A leaked secret no longer lets anyone act as a user. The cost is one signature and one verification per request, tens of microseconds each.',
         rejected: [
@@ -290,6 +304,20 @@ export const caseStudies: readonly CaseStudy[] = [
         tradeoff:
           'No cross-service joins: the admin view assembles a user from two services. The services share one cluster’s capacity.',
         rejected: ['One shared database', 'A cluster per service'],
+      },
+      {
+        ref: 'ADR 0005',
+        title: 'Contests in their own service',
+        context:
+          'code-service handled both the editor and contests, and submitting an entry read its strike count from the project.',
+        choice:
+          'contest-service owns contests, submissions and strikes in its own database, so submitting needs nothing from code-service. It publishes strike events, and code-service keeps a copy of the count for the admin view.',
+        tradeoff:
+          'The copied strike count is eventually consistent, normally milliseconds behind. In return, an entry can be submitted while code-service is down.',
+        rejected: [
+          'Asking code-service for strikes at submit time',
+          'One service for two unrelated domains',
+        ],
       },
       {
         ref: 'ADR 0009',
@@ -566,11 +594,22 @@ export const caseStudies: readonly CaseStudy[] = [
         rejected: ['Trusting the model’s list', 'Keyword matching alone (89.8% F1)'],
       },
       {
+        ref: 'Matching',
+        title: 'Match skills in tiers, strictest first',
+        context:
+          'Resumes name the same skill in many ways, but a loose match invents skills: “Grafana” is not “Grafana Loki”.',
+        choice:
+          'Try an exact alias, then trigram similarity of at least 0.6, then the nearest embedding at 0.82 or above, only for what the earlier tiers missed. A trigram match is refused if one name contains the other, and anything left stays unmatched.',
+        tradeoff:
+          'Unmatched mentions show what the taxonomy lacks. Both thresholds were set on the same 8 resumes used for the eval, so its scores are optimistic until they are tuned on separate data.',
+        rejected: ['Forcing every mention to its nearest skill', 'Splitting names into words'],
+      },
+      {
         ref: 'Graph',
         title: 'Recursive CTE in Postgres, not Neo4j',
         context: 'About 50 roles and ~300 career moves: a small graph.',
         choice:
-          'Paths are a recursive SQL query, benchmarked against precomputed all-pairs paths, in the database that already holds everything else.',
+          'Paths are a recursive SQL query, benchmarked against precomputed all-pairs paths, in the database that already holds everything else. Each move costs −ln(strength), so the cheapest path is the one whose strengths multiply to the highest value.',
         tradeoff: '6.3 ms p95 and one fewer system to run. A much larger graph would revisit this.',
         rejected: ['Neo4j: another system for 2,070 role pairs'],
       },
@@ -614,6 +653,17 @@ export const caseStudies: readonly CaseStudy[] = [
         tradeoff:
           'No contact details at rest. Re-parsing an original file isn’t possible, so the same upload reuses its stored result.',
         rejected: ['Object storage for originals', 'Sending raw resumes to any provider'],
+      },
+      {
+        ref: 'Access',
+        title: 'Google sign-in with a bot check',
+        context:
+          'The site is free and open to any Google account, but everyone shares one LLM quota.',
+        choice:
+          'Google OAuth with PKCE, so no passwords are stored. Cloudflare Turnstile is verified on the server before the redirect to Google, and new accounts are capped per day and per IP address.',
+        tradeoff:
+          'If Cloudflare is unreachable, sign-in goes through and is logged. That suits a free demo; with paid resources behind it, the check should block instead. Someone with many Google accounts is slowed, not stopped.',
+        rejected: ['Passwords', 'Blocking sign-in when the bot check is down'],
       },
     ],
     results: {
