@@ -217,7 +217,12 @@ export function Hero() {
               <span className="size-3 rounded-full bg-[#28c840]" />
               <span className="ml-3 font-mono text-xs text-muted">sayan.ts</span>
             </div>
-            <TypedCode lines={code} className="overflow-x-auto px-3 py-5" startDelay={900} />
+            <TypedCode
+              lines={code}
+              label="Code sample: sayan.ts"
+              className="overflow-x-auto px-3 py-5"
+              startDelay={900}
+            />
           </div>
         </TiltCard>
       </div>

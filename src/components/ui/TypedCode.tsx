@@ -1,9 +1,10 @@
 'use client';
 
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { cn } from '@/lib/cn';
+import { useOverflowsX } from '@/lib/useOverflowsX';
 
 export type TokenKind =
   'keyword' | 'string' | 'fn' | 'var' | 'type' | 'num' | 'punct' | 'comment' | 'plain';
@@ -36,17 +37,26 @@ function computeTokenStarts(lines: TypedCodeProps['lines']): number[][] {
 
 interface TypedCodeProps {
   lines: readonly (readonly Token[])[];
+  label: string;
   speed?: number;
   startDelay?: number;
   className?: string;
 }
 
-export function TypedCode({ lines, speed = 2, startDelay = 500, className }: TypedCodeProps) {
+export function TypedCode({
+  lines,
+  label,
+  speed = 2,
+  startDelay = 500,
+  className,
+}: TypedCodeProps) {
   const total = useMemo(
     () =>
       lines.reduce((sum, line) => sum + line.reduce((n, [, text]) => n + text.length, 0) + 1, 0),
     [lines],
   );
+  const ref = useRef<HTMLPreElement>(null);
+  const scrollable = useOverflowsX(ref);
   const reduce = useReducedMotion();
   const [typed, setTyped] = useState(0);
 
@@ -87,7 +97,11 @@ export function TypedCode({ lines, speed = 2, startDelay = 500, className }: Typ
   const tokenStarts = useMemo(() => computeTokenStarts(lines), [lines]);
 
   return (
-    <pre className={cn('font-mono text-[13px] leading-6', className)}>
+    <pre
+      ref={ref}
+      {...(scrollable && { tabIndex: 0, role: 'region', 'aria-label': label })}
+      className={cn('font-mono text-[13px] leading-6 focus-visible:-outline-offset-2', className)}
+    >
       <code>
         {lines.map((line, li) => {
           const nodes = line.map(([kind, text], ti) => {

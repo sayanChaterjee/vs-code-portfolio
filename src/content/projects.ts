@@ -30,7 +30,7 @@ export const projects: readonly Project[] = [
     tagline:
       'A browser-based HTML/CSS/JS editor with timed coding contests, built as an event-driven microservice system.',
     brief: 'Browser-based HTML/CSS/JS editor with live preview and timed coding contests.',
-    proof: ['autosave p95 1.78 s → ~195 ms', '4.13% → 0% failed requests'],
+    proof: ['autosave p95 1.78 s → ~195 ms', 'editor load test: 4.13% → 0% failed'],
     period: 'Jan 2026 – Mar 2026',
     stack: [
       'Next.js',
@@ -44,10 +44,11 @@ export const projects: readonly Project[] = [
       'Prometheus',
     ],
     points: [
-      'Four TypeScript microservices (gateway, identity, code, contest), each with its own database, talking over Kafka with versioned event contracts, idempotent consumers and a dead-letter topic.',
-      'Gateway p95 latency cut 85% (224 → 34 ms) with a Redis session cache whose explicit revocation enforces bans instantly.',
-      'Redis write-behind saves took autosave p95 from 1.78 s to ~195 ms and cut MongoDB queries 9.7× for 100 users.',
+      'Four TypeScript microservices (gateway, identity, code, contest) with separate databases for identity, code and contest, talking over Kafka with versioned event contracts, idempotent consumers and a dead-letter topic.',
+      'Gateway p95 latency cut 85% (224 → 34 ms) with a Redis session cache that is cleared explicitly, so bans apply immediately rather than when a cache entry expires.',
+      'Cut autosave p95 from 1.78 s to ~195 ms and MongoDB queries 9.7× for 100 simulated users by removing a database read from every save, caching sessions in Redis and fixing a gateway memory leak.',
       'Failure-injection tests under load: a Redis outage went from 100% save failures to ≤10% via MongoDB fallbacks.',
+      'Timed contests with per-contest judges, rubric scoring, published rankings and CSV export.',
     ],
     live: 'https://browser-editor-cyan.vercel.app',
     repo: BROWSER_EDITOR_REPO_URL,
