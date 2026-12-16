@@ -70,7 +70,7 @@ export const projects: readonly Project[] = [
         },
         {
           src: '/projects/browser-editor/landing.jpg',
-          alt: 'Browser Editor home page with a demo of the editor',
+          alt: 'Browser Editor home page with a live demo of the editor',
         },
       ],
     },
