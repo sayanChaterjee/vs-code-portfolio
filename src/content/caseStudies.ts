@@ -82,6 +82,10 @@ export interface CaseStudy {
     intro: string;
     rows: readonly { failure: string; effect: string }[];
   };
+  contest?: {
+    intro: string;
+    rows: readonly { title: string; body: string }[];
+  };
   incidents: readonly Incident[];
   next: readonly string[];
 }
@@ -94,7 +98,7 @@ export const caseStudies: readonly CaseStudy[] = [
       'A browser-based HTML/CSS/JS editor with live preview and timed coding contests. I rebuilt its backend as four event-driven services, then load-tested and broke it on purpose until the numbers held.',
     role: 'Solo: design, backend, frontend, infra',
     timeline: 'Jan – Mar 2026',
-    scope: '4 services · 15 ADRs · 67 unit tests · 30-check smoke test',
+    scope: '4 services · 16 ADRs · 142 automated tests · 61-check smoke test',
     metrics: [
       {
         value: 85,
@@ -113,7 +117,7 @@ export const caseStudies: readonly CaseStudy[] = [
         value: 0,
         suffix: '%',
         label: 'failed requests',
-        detail: 'down from 4.13% at the start',
+        detail: 'down from 4.13% in the editor load test',
       },
       {
         value: 44.4,
@@ -124,7 +128,7 @@ export const caseStudies: readonly CaseStudy[] = [
       },
     ],
     problem: [
-      'The editor autosaves every few seconds. In a contest every participant saves at the same moment, and writing each save straight to a free-tier MongoDB pushed autosave p95 to 1.78 s, with 4% of requests failing outright.',
+      'The editor autosaves every few seconds, and in a contest every participant saves at the same moment. Saves were already buffered in Redis, but each one still read MongoDB first, and the gateway was leaking memory. Autosave p95 reached 1.78 s. In a separate editor-opening test, 4.13% of requests failed.',
       'The gateway checked every request against identity-service: 152 ms of its 224 ms p95. Bans had to take effect immediately, so a long-lived token cache was not an option. And on a free tier where every service has a public URL, one shared secret was all that stood between the internet and acting as any user.',
       'Goal: keep the editor fast under contest load, stay correct when any dependency dies, and record every trade-off as it was made.',
     ],
@@ -202,7 +206,7 @@ export const caseStudies: readonly CaseStudy[] = [
     diagramAlt:
       'Browser Editor architecture: Next.js proxy, API gateway, identity, code and contest services, Redis, MongoDB, Kafka',
     diagramCaption:
-      'Each service owns its database. Events are written in the same transaction as the change, relayed to Kafka, and consumed idempotently; poison messages go to a shared dead-letter topic.',
+      'Identity, code and contest each own a database; the gateway has none. Events are written in the same transaction as the change, relayed to Kafka, and consumed idempotently; poison messages go to a shared dead-letter topic. The one exception is user registration, whose event is saved just after the user is created.',
     flowTitle: 'A save, end to end',
     flow: [
       {
@@ -231,7 +235,7 @@ export const caseStudies: readonly CaseStudy[] = [
         choice:
           'Cache validated sessions under a hash of the cookie for 5 minutes, jittered to 80–100%. Sign-out, bans and password changes delete entries directly instead of waiting for a TTL.',
         tradeoff:
-          'Gateway p95 fell to 34 ms. Without Redis every request goes back to identity-service, which can’t keep up at load.',
+          'Gateway p95 fell to 34 ms. Without Redis, the gateway falls back to a 30-second in-memory cache, so a ban made during an outage can take up to 30 s to apply.',
         rejected: [
           'Stateless JWTs: revocation needs a denylist anyway',
           'Trusting Better Auth’s 5-minute cookie cache',
@@ -240,7 +244,8 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         ref: 'ADR 0006',
         title: 'Buffer editor saves in Redis (write-behind)',
-        context: 'Contest-wide autosave bursts gave multi-second p99s on the free MongoDB tier.',
+        context:
+          'Writing every autosave to MongoDB would put the database on the hot path whenever a whole contest saves at once.',
         choice:
           'Saves go to a Redis hash and mark the project dirty in one MULTI. A flusher clears the mark only if the buffer still holds the version it wrote.',
         tradeoff:
@@ -269,7 +274,7 @@ export const caseStudies: readonly CaseStudy[] = [
         choice:
           'Write the event to an outbox collection in the same MongoDB transaction as the change. A leased relay sends events in order and backs off on failure.',
         tradeoff:
-          'No event is lost once its change commits. Delivery is at least once, which the consumers already dedupe by event ID.',
+          'No event is lost once its change commits. Delivery is at least once, which the consumers already dedupe by event ID. User registration is the exception: the auth library creates the user outside our transaction, so that event is saved right after.',
         rejected: [
           'Change streams: turns writes into events implicitly',
           'Embedding pending events in documents',
@@ -300,7 +305,7 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     results: {
       intro:
-        'Every change was load-tested with k6 against the local stack, with each container capped at 0.5 CPU and 512 MB. v0 is the starting point; v5 is the final design.',
+        'Every change was load-tested with k6 against the local stack, with each container capped at 0.5 CPU and 512 MB. v0 is the starting point; v5 is the latest version I load-tested.',
       items: [
         {
           label: 'Editor open, p95',
@@ -320,7 +325,7 @@ export const caseStudies: readonly CaseStudy[] = [
         },
         { label: 'Gateway, p95', before: 224, after: 34, unit: 'ms' },
         { label: 'MongoDB queries per contest', before: 2916, after: 302, unit: '' },
-        { label: 'Failed requests', before: 4.13, after: 0, unit: '%' },
+        { label: 'Failed requests (editor load test)', before: 4.13, after: 0, unit: '%' },
         { label: 'Throughput', before: 24, after: 44.4, unit: 'req/s', higherIsBetter: true },
       ],
       note: 'Per-run details are published with the code:',
@@ -349,6 +354,32 @@ export const caseStudies: readonly CaseStudy[] = [
         },
       ],
     },
+    contest: {
+      intro:
+        'A contest is more than a timer. The server enforces the rules, and people do the grading.',
+      rows: [
+        {
+          title: 'Fair entries',
+          body: 'Each participant gets exactly one entry. Submissions retry when the server is busy, and if a browser never submits, the server submits the last saved code.',
+        },
+        {
+          title: 'Server-side limits',
+          body: 'The server measures the time taken and enforces the four-strike limit. Typing, pasting and similarity signals are evidence for a reviewer, not an automatic verdict.',
+        },
+        {
+          title: 'Manual grading',
+          body: 'Judges are chosen per contest and score entries against a rubric, with the entry and the target side by side at desktop or mobile width.',
+        },
+        {
+          title: 'Results',
+          body: 'Ranked by average score, then the shorter time. They stay hidden until an admin publishes them, and can be exported as CSV.',
+        },
+        {
+          title: 'Tested',
+          body: 'In a local simulation with 100 users behind one IP address, no request was rate-limited and every participant ended with exactly one entry.',
+        },
+      ],
+    },
     incidents: [
       {
         title: 'Cache stampede',
@@ -372,12 +403,19 @@ export const caseStudies: readonly CaseStudy[] = [
         found: 'The gateway crashed twice during the very first load test.',
         fix: 'Fixed the leak and the stale caches behind it in v1: zero restarts since.',
       },
+      {
+        title: 'The circuit breaker that never opened',
+        found:
+          'A test with an unreachable service returned 40 errors in a row, and the breaker never opened. The code-service fallback could also have made a failed save look successful.',
+        fix: 'The breaker now opens when a service is unreachable and recovers by itself, and a failed save is always reported as failed.',
+      },
     ],
     next: [
       'Put a custom domain in front so the browser calls the gateway directly and skips the Vercel hop that Cloudflare sometimes challenges.',
       'Add CAPTCHA after failed sign-ins instead of a hard lockout, alongside email verification.',
       'Move to private networking on a paid tier, keeping the signed tokens as the inner layer.',
-      'Feed contest submissions to a grader: the submission.created.v1 event already exists for it.',
+      'Add automatic checks to support the judges: the submission.created.v1 event already exists for it.',
+      'Load-test contests on the real hosting; the results here are from a local stack.',
     ],
   },
   {

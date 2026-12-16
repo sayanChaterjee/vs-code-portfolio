@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
-import { VscCircleSlash, VscDebugDisconnect } from 'react-icons/vsc';
+import type { IconType } from 'react-icons';
+import { VscChecklist, VscCircleSlash, VscDebugDisconnect } from 'react-icons/vsc';
 
 import { useShell } from '@/components/shell/ShellProvider';
 import { CountUp } from '@/components/ui/CountUp';
@@ -232,30 +233,54 @@ export function Results({ results }: { results: CaseStudy['results'] }) {
   );
 }
 
-export function Resilience({ resilience }: { resilience: CaseStudy['resilience'] }) {
+interface RowListProps {
+  intro: string;
+  rows: readonly { label: string; text: string }[];
+  icon: IconType;
+}
+
+function RowList({ intro, rows, icon: Icon }: RowListProps) {
   return (
     <div>
-      <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted md:text-base">
-        {resilience.intro}
-      </p>
+      <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted md:text-base">{intro}</p>
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
-        {resilience.rows.map((row, i) => (
-          <li key={row.failure}>
+        {rows.map((row, i) => (
+          <li key={row.label}>
             <Reveal
               delay={i * 0.06}
               y={8}
               className="grid gap-1 bg-editor px-5 py-4 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-6"
             >
               <p className="flex items-center gap-2 font-mono text-sm text-syn-keyword">
-                <VscDebugDisconnect aria-hidden className="shrink-0" />
-                {row.failure}
+                <Icon aria-hidden className="shrink-0" />
+                {row.label}
               </p>
-              <p className="text-sm leading-relaxed text-fg/90">{row.effect}</p>
+              <p className="text-sm leading-relaxed text-fg/90">{row.text}</p>
             </Reveal>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+export function Resilience({ resilience }: { resilience: CaseStudy['resilience'] }) {
+  return (
+    <RowList
+      intro={resilience.intro}
+      rows={resilience.rows.map((row) => ({ label: row.failure, text: row.effect }))}
+      icon={VscDebugDisconnect}
+    />
+  );
+}
+
+export function Contest({ contest }: { contest: NonNullable<CaseStudy['contest']> }) {
+  return (
+    <RowList
+      intro={contest.intro}
+      rows={contest.rows.map((row) => ({ label: row.title, text: row.body }))}
+      icon={VscChecklist}
+    />
   );
 }
 

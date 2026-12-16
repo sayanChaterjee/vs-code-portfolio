@@ -14,6 +14,7 @@ import {
 
 import { ArchitectureDiagram } from '@/components/case-study/ArchitectureDiagram';
 import {
+  Contest,
   Decisions,
   Flow,
   Incidents,
@@ -32,21 +33,25 @@ import type { CaseStudy as Study } from '@/content/caseStudies';
 import type { Project } from '@/content/projects';
 import { cn } from '@/lib/cn';
 
-const sections = [
+const allSections = [
   { id: 'context', title: 'Context' },
   { id: 'architecture', title: 'Architecture' },
   { id: 'decisions', title: 'Key decisions' },
   { id: 'results', title: 'Results' },
   { id: 'resilience', title: 'Failure testing' },
+  { id: 'contest', title: 'Running a contest' },
   { id: 'incidents', title: 'What broke' },
   { id: 'next', title: 'What’s next' },
 ] as const;
 
-type SectionId = (typeof sections)[number]['id'];
+type Section = (typeof allSections)[number];
+type SectionId = Section['id'];
 
-function useActiveSection(): SectionId {
+const contestless = allSections.filter((section) => section.id !== 'contest');
+
+function useActiveSection(sections: readonly Section[]): SectionId {
   const { editorRef } = useShell();
-  const [active, setActive] = useState<SectionId>(sections[0].id);
+  const [active, setActive] = useState<SectionId>('context');
 
   useEffect(() => {
     const root = editorRef.current;
@@ -64,13 +69,13 @@ function useActiveSection(): SectionId {
     );
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [editorRef]);
+  }, [editorRef, sections]);
 
   return active;
 }
 
-function Outline() {
-  const active = useActiveSection();
+function Outline({ sections }: { sections: readonly Section[] }) {
+  const active = useActiveSection(sections);
   const reduce = useReducedMotion();
 
   const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -146,6 +151,7 @@ interface CaseStudyProps {
 export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
   const [open, setOpen] = useState<number | null>(null);
   const items = mediaItems(project);
+  const sections: readonly Section[] = study.contest ? allSections : contestless;
   const n = (id: SectionId) => sections.findIndex((s) => s.id === id) + 1;
 
   return (
@@ -223,7 +229,7 @@ export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
 
       <div className="mt-20 grid grid-cols-1 gap-12 @6xl:grid-cols-[11rem_minmax(0,1fr)]">
         <aside className="hidden @6xl:block">
-          <Outline />
+          <Outline sections={sections} />
         </aside>
 
         <div className="min-w-0 space-y-20">
@@ -268,6 +274,13 @@ export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
             <SectionTitle id="resilience" index={n('resilience')} title="Failure testing" />
             <Resilience resilience={study.resilience} />
           </section>
+
+          {study.contest && (
+            <section aria-labelledby="contest">
+              <SectionTitle id="contest" index={n('contest')} title="Running a contest" />
+              <Contest contest={study.contest} />
+            </section>
+          )}
 
           <section aria-labelledby="incidents">
             <SectionTitle id="incidents" index={n('incidents')} title="What broke" />
