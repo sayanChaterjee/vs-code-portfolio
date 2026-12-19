@@ -26,7 +26,7 @@ export const CAREERPATH_REPO_URL = 'https://github.com/sayanChaterjee/career_pat
 export const projects: readonly Project[] = [
   {
     slug: 'browser-editor',
-    name: 'Browser Editor',
+    name: 'FrameRush',
     tagline:
       'A browser-based HTML/CSS/JS editor with timed coding contests, built as an event-driven microservice system.',
     brief: 'Browser-based HTML/CSS/JS editor with live preview and timed coding contests.',
@@ -62,15 +62,15 @@ export const projects: readonly Project[] = [
       gallery: [
         {
           src: '/projects/browser-editor/editor.jpg',
-          alt: 'Browser Editor with HTML on the left and the live preview on the right',
+          alt: 'FrameRush editor with HTML on the left and the live preview on the right',
         },
         {
           src: '/projects/browser-editor/admin.jpg',
           alt: 'Contest entries with each student’s rank, score, time and strikes',
         },
         {
-          src: '/projects/browser-editor/landing.jpg',
-          alt: 'Browser Editor home page with a live demo of the editor',
+          src: '/projects/browser-editor/home.jpg',
+          alt: 'FrameRush home page with an example contest: the code, your page, the target and a clock',
         },
       ],
     },

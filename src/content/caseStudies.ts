@@ -98,7 +98,7 @@ export const caseStudies: readonly CaseStudy[] = [
       'A browser-based HTML/CSS/JS editor with live preview and timed coding contests. I rebuilt its backend as four event-driven services, then load-tested and broke it on purpose until the numbers held.',
     role: 'Solo: design, backend, frontend, infra',
     timeline: 'Jan – Mar 2026',
-    scope: '4 services · 16 ADRs · 151 automated tests · 64-check smoke test',
+    scope: '4 services · 16 ADRs · 222 automated tests · 65-check smoke test',
     metrics: [
       {
         value: 85,
@@ -204,7 +204,7 @@ export const caseStudies: readonly CaseStudy[] = [
       ],
     },
     diagramAlt:
-      'Browser Editor architecture: Next.js proxy, API gateway, identity, code and contest services, Redis, MongoDB, Kafka',
+      'FrameRush architecture: Next.js proxy, API gateway, identity, code and contest services, Redis, MongoDB, Kafka',
     diagramCaption:
       'Identity, code and contest each own a database; the gateway has none. Events are written in the same transaction as the change, relayed to Kafka, and consumed idempotently; poison messages go to a shared dead-letter topic. The one exception is user registration, whose event is saved just after the user is created.',
     flowTitle: 'A save, end to end',
@@ -425,6 +425,12 @@ export const caseStudies: readonly CaseStudy[] = [
         title: 'Redis down, code-service hung',
         found: 'The failure test showed saves stuck waiting on Redis: 98–100% errors.',
         fix: 'Writes go through to MongoDB and reads skip the cache. A contentUpdatedAt check stops stale buffers from overwriting newer content when Redis returns.',
+      },
+      {
+        title: 'Errors that hid the reason',
+        found:
+          'A save refused for its size told people to check their connection, and each service reported errors in its own format.',
+        fix: 'One shared error handler. People see the real reason, and a failure on the server side shows a reference that leads to its log entry.',
       },
       {
         title: 'Gateway memory leak',
