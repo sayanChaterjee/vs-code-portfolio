@@ -6,7 +6,7 @@ import { projects } from '@/content/projects';
 export const metadata: Metadata = {
   title: 'Projects',
   description:
-    'Browser Editor and CareerPath: event-driven microservices and an AI career mobility engine by Sayan Chatterjee.',
+    'FrameRush and CareerPath: event-driven microservices and an AI career mobility engine by Sayan Chatterjee.',
   alternates: { canonical: '/projects' },
 };
 
