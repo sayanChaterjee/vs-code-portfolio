@@ -8,17 +8,13 @@ export const profile = {
   timeZone: 'Asia/Kolkata',
   email: 'chatterjeesayan1009@gmail.com',
   tagline: 'Full stack · Distributed systems · AI engineering',
-  roles: [
-    'event-driven microservices',
-    'full-stack web apps',
-    'AI-powered products',
-    'data & ML pipelines',
-  ],
+  intro:
+    'Full Stack Developer in Kolkata. I build event-driven microservices, full-stack web apps and AI products, and I measure what I ship.',
   highlights: [
-    'SIH 2025 Finalist',
-    'Code Relay 3.0 Winner',
-    'Researcher · CICBA',
-    'GDGoC Organizer',
+    { name: 'SIH 2025', detail: 'Finalist' },
+    { name: 'Code Relay 3.0', detail: 'Winner' },
+    { name: 'CICBA', detail: 'Researcher' },
+    { name: 'GDGoC', detail: 'Organizer' },
   ],
   github: { username: 'sayanChaterjee', url: 'https://github.com/sayanChaterjee' },
   linkedin: 'https://www.linkedin.com/in/sayan-chatterjee-devch/',

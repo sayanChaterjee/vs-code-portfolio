@@ -7,6 +7,7 @@ import { ActivityBar } from './ActivityBar';
 import { CommandPalette } from './CommandPalette';
 import { EditorPane } from './EditorPane';
 import { Explorer } from './Explorer';
+import { MobileNav } from './MobileNav';
 import { ShellProvider } from './ShellProvider';
 import { StatusBar } from './StatusBar';
 import { Breadcrumbs, Tabs } from './Tabs';
@@ -19,11 +20,11 @@ export function Shell({ children }: { children: ReactNode }) {
       <ShellProvider>
         <a
           href="#editor"
-          className="fixed top-2 left-2 z-[60] -translate-y-16 rounded bg-accent px-3 py-1.5 text-sm text-accent-fg focus:translate-y-0"
+          className="fixed top-2 left-2 z-[60] -translate-y-16 rounded bg-primary px-3 py-1.5 text-sm text-primary-fg focus:translate-y-0"
         >
           Skip to content
         </a>
-        <div className="grain flex h-dvh flex-col overflow-hidden">
+        <div className="flex h-dvh flex-col overflow-hidden">
           <Titlebar />
           <div className="flex min-h-0 flex-1">
             <ActivityBar />
@@ -37,6 +38,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <StatusBar />
+          <MobileNav />
         </div>
         <CommandPalette />
         <Toast />

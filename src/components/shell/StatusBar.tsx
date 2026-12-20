@@ -2,15 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
-import {
-  VscBell,
-  VscCheckAll,
-  VscError,
-  VscRemote,
-  VscSourceControl,
-  VscSync,
-  VscWarning,
-} from 'react-icons/vsc';
+import { VscCheckAll, VscError, VscSourceControl, VscWarning } from 'react-icons/vsc';
 
 import { findFile } from '@/content/files';
 import { profile } from '@/content/profile';
@@ -36,7 +28,7 @@ function useLocalTime() {
   );
 }
 
-const item = 'flex h-full items-center gap-1 px-2 hover:bg-white/10 transition-colors';
+const item = 'flex h-full items-center gap-1 px-2.5';
 
 export function StatusBar() {
   const pathname = usePathname();
@@ -45,21 +37,17 @@ export function StatusBar() {
   const time = useLocalTime();
 
   return (
-    <footer className="relative z-30 flex h-6 shrink-0 items-center justify-between bg-statusbar text-xs text-statusbar-fg select-none">
+    <footer className="z-30 hidden h-6 shrink-0 items-center justify-between border-t border-line bg-deep px-1 text-xs text-sub select-none md:flex">
       <div className="flex h-full items-center">
-        <span className="flex h-full items-center bg-black/15 px-2.5" aria-hidden>
-          <VscRemote />
-        </span>
         <a
           href={profile.github.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={item}
+          className={`${item} transition-colors hover:text-fg`}
           aria-label="GitHub profile, branch main"
         >
           <VscSourceControl aria-hidden />
           main
-          <VscSync aria-hidden className="ml-1" />
         </a>
         <span className={item} aria-label="No problems">
           <VscError aria-hidden /> 0 <VscWarning aria-hidden className="ml-1" /> 0
@@ -75,7 +63,7 @@ export function StatusBar() {
         {file && (
           <button
             type="button"
-            className={`${item} hidden sm:flex`}
+            className={`${item} transition-colors hover:text-fg`}
             onClick={() => openPalette('files')}
           >
             {file.language}
@@ -89,9 +77,6 @@ export function StatusBar() {
             {time} IST
           </span>
         )}
-        <span className={item} aria-hidden>
-          <VscBell />
-        </span>
       </div>
     </footer>
   );

@@ -9,21 +9,21 @@ your cursor.
 ## Features
 
 - **Editor shell:** titlebar with a command-center search, activity bar, collapsible explorer
-  (a drawer on mobile), closable tabs, breadcrumbs, a line-number gutter, a clickable minimap,
-  and a status bar with live `Ln, Col` and local time.
-- **Command palette:** <kbd>⌘/Ctrl K</kbd> or <kbd>⌘/Ctrl P</kbd> to go to a file. Type `>` or
-  press <kbd>⌘/Ctrl Shift P</kbd> for commands such as copying the email or opening GitHub.
+  closable tabs, breadcrumbs, a line-number gutter, and a status bar with live `Ln, Col` and
+  local time. Phones get a bottom bar, with the full file list behind the file name.
+- **Command palette:** <kbd>⌘/Ctrl K</kbd> or <kbd>⌘/Ctrl P</kbd> to search files and
+  commands together. Type `>` or press <kbd>⌘/Ctrl Shift P</kbd> for commands only, such as copying the email or opening GitHub.
   <kbd>⌘/Ctrl B</kbd> toggles the explorer.
 - **Themes:** Midnight, GitHub Dark and Light. They preview live in the palette, persist in
   `localStorage`, and apply before first paint, so there's no flash.
-- **Motion:** an interactive canvas dot field, a typed code card with 3D tilt, letter-split
-  headings, a scroll-linked text highlight, spotlight cards, animated skill filtering and page
-  transitions. All of it respects `prefers-reduced-motion`.
-- **Project previews:** each project plays a muted demo clip when scrolled into view, and
-  opens a lightbox with the full video and screenshots.
+- **Measured results:** before/after numbers are drawn as diff lines with bars to scale, on
+  the home page and in each case study.
+- **Motion:** short entrances, bars that grow into place and a diagram that draws itself. All
+  of it respects `prefers-reduced-motion`.
+- **Project previews:** each project opens a viewer with its demo video and screenshots.
 - **Case studies:** `docs/case-studies/*.md` open as tabs on `/projects/<slug>`, with an
-  animated architecture diagram you can hover to trace, ADR-style decision cards, before/after
-  result bars, failure tests and a diff-styled "what broke" log.
+  animated architecture diagram you can hover to trace, ADR-style decisions, before/after
+  results, failure tests and a diff-styled "what broke" log.
 - **Resume:** `resume.pdf` embeds the Google Drive preview, with download and open-in-Drive
   links.
 - **Production basics:** strict TypeScript, ESLint (React Compiler rules), Prettier, CI,
@@ -61,8 +61,8 @@ npm run dev        # http://localhost:3000
 All copy lives in [`src/content`](src/content). Components never hard-code it.
 
 - [`profile.ts`](src/content/profile.ts): name, role, socials, achievements, focus areas.
-- [`skills.ts`](src/content/skills.ts): skills and categories (logos in `public/skills`).
-  Set `mono: true` for black logos so they invert on dark themes.
+- [`skills.ts`](src/content/skills.ts): skill names grouped by category.
+- [`measured.ts`](src/content/measured.ts): the before/after numbers on the home page.
 - [`projects.ts`](src/content/projects.ts): the projects, their highlights and media.
   Demo clips and screenshots live in `public/projects/<slug>/` (a `demo.mp4`, an optional
   `demo.webm`, and a `poster.jpg`).
@@ -83,7 +83,7 @@ src/
     shell/             editor chrome: titlebar, activity bar, explorer, tabs, palette…
     views/             page content (Hero, About, Skills, Projects, CaseStudy, Contact, Resume)
     case-study/        architecture diagram and case-study sections
-    ui/                reusable animation primitives
+    ui/                shared page, diff, demo and viewer components
   content/             all site copy and data
-  lib/                 theme helpers, highlighter, hooks
+  lib/                 theme helpers, button styles, motion settings, hooks
 ```

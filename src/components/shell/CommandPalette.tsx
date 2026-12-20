@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -26,12 +26,17 @@ import {
 
 import { files } from '@/content/files';
 import { profile } from '@/content/profile';
+import { Kbd } from '@/components/ui/Kbd';
 import { cn } from '@/lib/cn';
+import { ease } from '@/lib/motion';
 import { readStoredTheme, themes, type ThemeId } from '@/lib/theme';
 import { useCopyEmail } from '@/lib/useCopyEmail';
 import { useShell, type PaletteMode } from './ShellProvider';
 
+type Group = 'Files' | 'Commands' | 'Color themes';
+
 interface PaletteItem {
+  group: Group;
   id: string;
   label: string;
   detail?: string;
@@ -41,15 +46,27 @@ interface PaletteItem {
   preview?: () => void;
 }
 
-const iconOf = (Icon: IconType) => <Icon className="shrink-0 text-muted" aria-hidden />;
+const iconOf = (Icon: IconType) => <Icon size={18} className="shrink-0 text-sub" aria-hidden />;
 
-function matches(item: PaletteItem, query: string) {
+const termsOf = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean);
+
+function matches(item: PaletteItem, terms: readonly string[]) {
   const haystack = `${item.label} ${item.detail ?? ''} ${item.keywords ?? ''}`.toLowerCase();
-  return query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((term) => haystack.includes(term));
+  return terms.every((term) => haystack.includes(term));
+}
+
+function Highlighted({ text, terms }: { text: string; terms: readonly string[] }) {
+  if (terms.length === 0) return text;
+  const pattern = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  return text.split(new RegExp(`(${pattern})`, 'gi')).map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="font-bold text-accent">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
 }
 
 function useShortcuts() {
@@ -90,7 +107,7 @@ function PaletteDialog({
   const copyEmail = useCopyEmail();
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [originalTheme] = useState<ThemeId>(theme);
 
   const themeIndex = Math.max(
@@ -111,7 +128,7 @@ function PaletteDialog({
 
   const view: PaletteMode =
     mode === 'themes' ? 'themes' : query.startsWith('>') ? 'commands' : 'files';
-  const term = view === 'commands' ? query.slice(1).trim() : query.trim();
+  const terms = useMemo(() => termsOf(view === 'commands' ? query.slice(1) : query), [view, query]);
 
   const items = useMemo<PaletteItem[]>(() => {
     const done = (fn: () => void) => () => {
@@ -123,6 +140,7 @@ function PaletteDialog({
     if (view === 'themes') {
       return themes.map((t) => ({
         id: t.id,
+        group: 'Color themes' as const,
         label: t.label,
         detail: t.id === originalTheme ? 'current' : undefined,
         icon: iconOf(VscColorMode),
@@ -133,81 +151,92 @@ function PaletteDialog({
       }));
     }
 
-    if (view === 'commands') {
-      return [
-        {
-          id: 'theme',
-          label: 'Preferences: Color Theme',
-          icon: iconOf(VscColorMode),
-          keywords: 'dark light appearance',
-          run: () => {
-            setMode('themes');
-            setQuery('');
-            setActive(themeIndex);
-          },
+    const commands: PaletteItem[] = [
+      {
+        id: 'theme',
+        group: 'Commands',
+        label: 'Preferences: Color Theme',
+        icon: iconOf(VscColorMode),
+        keywords: 'dark light appearance',
+        run: () => {
+          setMode('themes');
+          setQuery('');
+          setActive(themeIndex);
         },
-        {
-          id: 'explorer',
-          label: 'View: Toggle Explorer',
-          detail: 'Ctrl+B',
-          icon: iconOf(VscLayoutSidebarLeft),
-          keywords: 'sidebar files',
-          run: done(toggleExplorer),
-        },
-        {
-          id: 'copy-email',
-          label: 'Contact: Copy Email Address',
-          detail: profile.email,
-          icon: iconOf(VscCopy),
-          run: done(copyEmail),
-        },
-        {
-          id: 'mail',
-          label: 'Contact: Send Email',
-          icon: iconOf(VscMail),
-          run: done(() => {
-            window.location.assign(`mailto:${profile.email}`);
-          }),
-        },
-        {
-          id: 'github',
-          label: 'Open: GitHub Profile',
-          icon: iconOf(VscGithubAlt),
-          run: done(open(profile.github.url)),
-        },
-        {
-          id: 'resume',
-          label: 'Open: Resume',
-          icon: iconOf(VscFilePdf),
-          keywords: 'cv pdf download',
-          run: done(() => router.push('/resume')),
-        },
-        {
-          id: 'leetcode',
-          label: 'Open: LeetCode Profile',
-          icon: iconOf(VscLinkExternal),
-          run: done(open(profile.leetcode.url)),
-        },
-        {
-          id: 'linkedin',
-          label: 'Open: LinkedIn Profile',
-          icon: iconOf(VscLinkExternal),
-          run: done(open(profile.linkedin)),
-        },
-      ];
-    }
+      },
+      {
+        id: 'explorer',
+        group: 'Commands',
+        label: 'View: Toggle Explorer',
+        detail: 'Ctrl+B',
+        icon: iconOf(VscLayoutSidebarLeft),
+        keywords: 'sidebar files',
+        run: done(toggleExplorer),
+      },
+      {
+        id: 'copy-email',
+        group: 'Commands',
+        label: 'Contact: Copy Email Address',
+        detail: profile.email,
+        icon: iconOf(VscCopy),
+        run: done(copyEmail),
+      },
+      {
+        id: 'mail',
+        group: 'Commands',
+        label: 'Contact: Send Email',
+        icon: iconOf(VscMail),
+        run: done(() => {
+          window.location.assign(`mailto:${profile.email}`);
+        }),
+      },
+      {
+        id: 'github',
+        group: 'Commands',
+        label: 'Open: GitHub Profile',
+        icon: iconOf(VscGithubAlt),
+        run: done(open(profile.github.url)),
+      },
+      {
+        id: 'resume',
+        group: 'Commands',
+        label: 'Open: Resume',
+        icon: iconOf(VscFilePdf),
+        keywords: 'cv pdf download',
+        run: done(() => router.push('/resume')),
+      },
+      {
+        id: 'leetcode',
+        group: 'Commands',
+        label: 'Open: LeetCode Profile',
+        icon: iconOf(VscLinkExternal),
+        run: done(open(profile.leetcode.url)),
+      },
+      {
+        id: 'linkedin',
+        group: 'Commands',
+        label: 'Open: LinkedIn Profile',
+        icon: iconOf(VscLinkExternal),
+        run: done(open(profile.linkedin)),
+      },
+    ];
+    if (view === 'commands') return commands;
 
-    return files.map((file) => ({
+    const fileItems = files.map((file) => ({
       id: file.path,
+      group: 'Files' as const,
       label: file.name,
       detail: file.description,
-      icon: <Image src={file.icon} alt="" width={16} height={16} className="shrink-0" />,
+      icon: <Image src={file.icon} alt="" width={18} height={18} className="shrink-0" />,
       keywords: file.language,
       run: done(() => router.push(file.path)),
     }));
+
+    return [...fileItems, ...commands];
   }, [view, onClose, setTheme, themeIndex, originalTheme, toggleExplorer, copyEmail, router]);
 
-  const results = useMemo(() => items.filter((item) => matches(item, term)), [items, term]);
+  const results = useMemo(() => items.filter((item) => matches(item, terms)), [items, terms]);
+  const groups = [...new Set(results.map((item) => item.group))];
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
   const activeItem = results[activeIndex];
 
@@ -258,17 +287,17 @@ function PaletteDialog({
   };
 
   const placeholder =
-    view === 'themes'
-      ? 'Select Color Theme (Up/Down to preview)'
-      : 'Search files by name — type > for commands';
+    view === 'themes' ? 'Select a color theme, ↑ ↓ to preview' : 'Search files and commands';
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center px-3 pt-[12vh]" onKeyDown={onKeyDown}>
+    <div
+      className="fixed inset-0 z-50 flex justify-center px-3 pt-16 md:pt-[88px]"
+      onKeyDown={onKeyDown}
+    >
       <motion.div
-        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/55"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
         onClick={onClose}
         aria-hidden
       />
@@ -276,14 +305,13 @@ function PaletteDialog({
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        initial={{ opacity: 0, y: -12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -8, scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 36 }}
-        className="relative h-fit w-full max-w-xl overflow-hidden rounded-xl border border-line bg-sidebar shadow-[0_24px_80px_-12px_rgb(0_0_0/0.6)]"
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease }}
+        className="relative h-fit w-full max-w-[640px] overflow-hidden rounded-[14px] border border-line-strong bg-card shadow-[0_24px_64px_rgb(0_0_0/0.4)]"
       >
-        <div className="flex items-center gap-2 border-b border-line px-3">
-          <VscSearch className="shrink-0 text-muted" aria-hidden />
+        <div className="flex items-center gap-3 border-b border-line px-5">
+          <VscSearch size={18} className="shrink-0 text-sub" aria-hidden />
           <input
             ref={inputRef}
             value={query}
@@ -298,45 +326,83 @@ function PaletteDialog({
             aria-activedescendant={activeItem ? `${listId}-${activeItem.id}` : undefined}
             aria-autocomplete="list"
             spellCheck={false}
-            className="h-11 w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+            aria-label="Search files and commands"
+            className="h-14 w-full min-w-0 bg-transparent text-[17px] text-fg outline-none placeholder:text-muted"
           />
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={onClose}
+            aria-label="Close search"
+            className="shrink-0"
+          >
+            <Kbd>Esc</Kbd>
+          </button>
         </div>
 
-        <ul ref={listRef} id={listId} role="listbox" className="max-h-80 overflow-y-auto p-1.5">
-          {results.length === 0 && (
-            <li className="px-3 py-6 text-center text-sm text-muted">No matching results</li>
-          )}
-          {results.map((item, index) => (
-            <li
-              key={item.id}
-              id={`${listId}-${item.id}`}
-              data-index={index}
-              role="option"
-              aria-selected={index === activeIndex}
-              onMouseMove={() => index !== activeIndex && setActive(index)}
-              onClick={item.run}
-              className={cn(
-                'relative flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm',
-                index === activeIndex ? 'text-fg-strong' : 'text-fg',
+        <div
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-label="Results"
+          className="max-h-[min(26rem,52dvh)] scroll-py-2 overflow-y-auto px-2 pb-2"
+        >
+          {groups.map((group) => (
+            <div key={group} role="group" aria-labelledby={`${listId}-${group}`}>
+              <div
+                id={`${listId}-${group}`}
+                className="px-3 pt-3 pb-1.5 text-[13px] leading-[18px] text-muted"
+              >
+                {group}
+              </div>
+              {results.map((item, index) =>
+                item.group === group ? (
+                  <div
+                    key={item.id}
+                    id={`${listId}-${item.id}`}
+                    data-index={index}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    onMouseMove={() => index !== activeIndex && setActive(index)}
+                    onClick={item.run}
+                    className={cn(
+                      'flex h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px]',
+                      index === activeIndex && 'bg-raised',
+                    )}
+                  >
+                    {item.icon}
+                    <span className="shrink-0 whitespace-nowrap">
+                      <Highlighted text={item.label} terms={terms} />
+                    </span>
+                    {item.detail && (
+                      <span className="ml-auto min-w-0 truncate pl-2 text-[13px] text-sub">
+                        <Highlighted text={item.detail} terms={terms} />
+                      </span>
+                    )}
+                  </div>
+                ) : null,
               )}
-            >
-              {index === activeIndex && (
-                <motion.span
-                  layoutId="palette-active"
-                  className="absolute inset-0 rounded-md bg-accent/15"
-                  transition={{ type: 'spring', stiffness: 700, damping: 45 }}
-                />
-              )}
-              <span className="relative flex items-center">{item.icon}</span>
-              <span className="relative truncate">{item.label}</span>
-              {item.detail && (
-                <span className="relative ml-auto truncate pl-4 text-xs text-muted">
-                  {item.detail}
-                </span>
-              )}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
+        {results.length === 0 && (
+          <p className="px-5 pt-4 pb-6 text-[15px] text-sub">
+            Nothing matches “{terms.join(' ')}”. Try a page name, or “theme”.
+          </p>
+        )}
+
+        <div className="flex h-11 items-center gap-2 border-t border-line px-5 text-[13px] text-sub">
+          <span aria-hidden className="hidden items-center gap-2 md:flex">
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd>
+            Move
+            <Kbd className="ml-3">↵</Kbd>
+            Open
+          </span>
+          <span role="status" className="ml-auto tabular-nums">
+            {results.length} {results.length === 1 ? 'result' : 'results'}
+          </span>
+        </div>
       </motion.div>
     </div>
   );
@@ -346,9 +412,5 @@ export function CommandPalette() {
   const { palette, closePalette } = useShell();
   useShortcuts();
 
-  return (
-    <AnimatePresence>
-      {palette && <PaletteDialog key="palette" mode={palette} onClose={closePalette} />}
-    </AnimatePresence>
-  );
+  return palette ? <PaletteDialog mode={palette} onClose={closePalette} /> : null;
 }
