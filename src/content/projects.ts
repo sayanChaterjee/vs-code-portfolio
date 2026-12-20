@@ -1,4 +1,5 @@
 export interface ProjectMedia {
+  cover: { src: string; alt: string };
   video?: { mp4: string; webm?: string; poster: string };
   gallery?: readonly { src: string; alt: string }[];
 }
@@ -8,7 +9,6 @@ export interface Project {
   name: string;
   tagline: string;
   brief: string;
-  proof: readonly string[];
   period: string;
   status?: string;
   stack: readonly string[];
@@ -16,7 +16,6 @@ export interface Project {
   live?: string;
   repo?: string;
   private?: boolean;
-  previewUrl: string;
   media: ProjectMedia;
 }
 
@@ -30,7 +29,6 @@ export const projects: readonly Project[] = [
     tagline:
       'A browser-based HTML/CSS/JS editor with timed coding contests, built as an event-driven microservice system.',
     brief: 'Browser-based HTML/CSS/JS editor with live preview and timed coding contests.',
-    proof: ['autosave p95 1.78 s → ~195 ms', 'editor load test: 4.13% → 0% failed'],
     period: 'Jan 2026 – Mar 2026',
     stack: [
       'Next.js',
@@ -52,8 +50,8 @@ export const projects: readonly Project[] = [
     ],
     live: 'https://browser-editor-cyan.vercel.app',
     repo: BROWSER_EDITOR_REPO_URL,
-    previewUrl: 'browser-editor-cyan.vercel.app',
     media: {
+      cover: { src: '/projects/browser-editor/home.jpg', alt: 'FrameRush home page' },
       video: {
         mp4: '/projects/browser-editor/demo.mp4',
         webm: '/projects/browser-editor/demo.webm',
@@ -81,7 +79,6 @@ export const projects: readonly Project[] = [
     tagline:
       'Turns a resume into evidenced skills, measures the gap to a target role and plans the shortest realistic route there.',
     brief: 'Turns a resume into evidenced skills, a skill gap and a week-by-week learning plan.',
-    proof: ['8/8 valid agent plans vs 0/8 one-shot', '91.9% extraction F1 (8 resumes)'],
     period: 'Oct 2026 – Present',
     status: 'In progress',
     stack: [
@@ -102,8 +99,8 @@ export const projects: readonly Project[] = [
     ],
     live: 'https://career-path-eight-eta.vercel.app',
     repo: CAREERPATH_REPO_URL,
-    previewUrl: 'career-path-eight-eta.vercel.app',
     media: {
+      cover: { src: '/projects/careerpath/poster.jpg', alt: 'CareerPath home page' },
       video: {
         mp4: '/projects/careerpath/demo.mp4',
         webm: '/projects/careerpath/demo.webm',

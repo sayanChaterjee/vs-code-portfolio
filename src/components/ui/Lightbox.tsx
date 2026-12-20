@@ -6,6 +6,8 @@ import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'rea
 import { createPortal } from 'react-dom';
 import { VscChevronLeft, VscChevronRight, VscClose } from 'react-icons/vsc';
 
+import { quick } from '@/lib/motion';
+
 export type LightboxItem =
   | { kind: 'video'; mp4: string; webm?: string; poster: string; title: string }
   | { kind: 'image'; src: string; alt: string };
@@ -95,12 +97,13 @@ function LightboxDialog({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={quick}
     >
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={close} aria-hidden />
+      <div className="absolute inset-0 bg-black/88" onClick={close} aria-hidden />
 
-      <div className="absolute top-4 right-4 flex items-center gap-3 text-sm text-white/70">
+      <div className="absolute top-4 right-4 flex items-center gap-3 text-sm text-neutral-300">
         {many && (
-          <span className="font-mono text-xs tabular-nums">
+          <span className="text-sm tabular-nums">
             {index + 1} / {items.length}
           </span>
         )}
@@ -109,7 +112,7 @@ function LightboxDialog({
           type="button"
           onClick={close}
           aria-label="Close preview"
-          className="rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+          className="grid size-11 place-items-center rounded-lg bg-neutral-800 text-white transition-colors hover:bg-neutral-700"
         >
           <VscClose size={18} aria-hidden />
         </button>
@@ -121,7 +124,7 @@ function LightboxDialog({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous"
-            className="absolute left-3 z-10 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/20 md:left-6"
+            className="absolute left-3 z-10 grid size-11 place-items-center rounded-lg bg-neutral-800 text-white transition-colors hover:bg-neutral-700 md:left-6"
           >
             <VscChevronLeft size={20} aria-hidden />
           </button>
@@ -129,7 +132,7 @@ function LightboxDialog({
             type="button"
             onClick={() => go(1)}
             aria-label="Next"
-            className="absolute right-3 z-10 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/20 md:right-6"
+            className="absolute right-3 z-10 grid size-11 place-items-center rounded-lg bg-neutral-800 text-white transition-colors hover:bg-neutral-700 md:right-6"
           >
             <VscChevronRight size={20} aria-hidden />
           </button>
@@ -140,12 +143,12 @@ function LightboxDialog({
         <motion.figure
           key={index}
           className="relative w-full max-w-5xl"
-          initial={{ opacity: 0, scale: 0.94, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={quick}
         >
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-black shadow-2xl">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
             {item.kind === 'video' ? (
               <video
                 controls
@@ -170,7 +173,7 @@ function LightboxDialog({
               />
             )}
           </div>
-          <figcaption className="mt-3 text-center text-sm text-white/70">{label}</figcaption>
+          <figcaption className="mt-3 text-center text-sm text-neutral-300">{label}</figcaption>
         </motion.figure>
       </AnimatePresence>
     </motion.div>

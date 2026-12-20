@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { VscChevronRight, VscClose, VscSplitHorizontal } from 'react-icons/vsc';
+import { VscChevronRight, VscClose } from 'react-icons/vsc';
 
 import { files, findFile } from '@/content/files';
 import { cn } from '@/lib/cn';
+import { quick } from '@/lib/motion';
 import { useShell } from './ShellProvider';
 
 export function Tabs() {
@@ -17,7 +18,7 @@ export function Tabs() {
   const tabs = files.filter((f) => openTabs.includes(f.path));
 
   return (
-    <div className="flex h-9 shrink-0 items-stretch border-b border-line bg-tab">
+    <div className="hidden h-9 shrink-0 items-stretch border-b border-line bg-deep md:flex">
       <nav aria-label="Open files" className="flex min-w-0 [scrollbar-width:none] overflow-x-auto">
         <AnimatePresence initial={false}>
           {tabs.map((file) => {
@@ -29,26 +30,26 @@ export function Tabs() {
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: 'auto' }}
                 exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.18 }}
+                transition={quick}
                 className={cn(
                   'group relative flex shrink-0 items-center border-r border-line',
-                  active ? 'bg-tab-active text-fg-strong' : 'text-muted hover:text-fg',
+                  active ? 'bg-editor text-fg' : 'text-muted hover:text-fg',
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="tab-indicator"
-                    className="absolute inset-x-0 top-0 h-px bg-accent"
-                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                    className="absolute inset-x-0 top-0 h-0.5 bg-accent"
+                    transition={quick}
                   />
                 )}
                 <Link
                   href={file.path}
                   aria-current={active ? 'page' : undefined}
-                  className="flex h-full items-center gap-2 pr-1 pl-3 text-[13px] whitespace-nowrap"
+                  className="flex h-full items-center gap-2 pr-1 pl-4 text-sm whitespace-nowrap"
                 >
-                  <Image src={file.icon} alt="" width={16} height={16} />
-                  <span className={cn(!active && 'italic')}>{file.name}</span>
+                  <Image src={file.icon} alt="" width={15} height={15} />
+                  {file.name}
                 </Link>
                 <button
                   type="button"
@@ -56,7 +57,7 @@ export function Tabs() {
                   disabled={!canClose}
                   aria-label={`Close ${file.name}`}
                   className={cn(
-                    'mr-1.5 rounded p-[5px] transition-opacity hover:bg-hover disabled:invisible',
+                    'mr-1.5 rounded p-[5px] transition-opacity hover:bg-raised disabled:invisible',
                     active
                       ? 'opacity-100'
                       : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
@@ -69,9 +70,6 @@ export function Tabs() {
           })}
         </AnimatePresence>
       </nav>
-      <div className="ml-auto hidden items-center px-3 text-muted sm:flex" aria-hidden>
-        <VscSplitHorizontal />
-      </div>
     </div>
   );
 }
@@ -84,7 +82,7 @@ export function Breadcrumbs() {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex h-6 shrink-0 items-center gap-1 bg-tab-active px-4 text-xs text-muted"
+      className="hidden h-7 shrink-0 items-center gap-1 px-5 text-[13px] text-muted md:flex"
     >
       {file.folder.map((segment) => (
         <span key={segment} className="flex items-center gap-1">
@@ -92,8 +90,7 @@ export function Breadcrumbs() {
           <VscChevronRight aria-hidden />
         </span>
       ))}
-      <Image src={file.icon} alt="" width={12} height={12} />
-      <span className="text-fg/80">{file.name}</span>
+      <span className="text-sub">{file.name}</span>
     </nav>
   );
 }

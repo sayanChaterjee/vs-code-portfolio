@@ -16,6 +16,7 @@ import {
 } from 'react-icons/vsc';
 
 import { cn } from '@/lib/cn';
+import { quick } from '@/lib/motion';
 import { useShell } from './ShellProvider';
 
 type Item =
@@ -45,24 +46,21 @@ export function ActivityBar() {
       'href' in item ? pathname === item.href : item.action === 'explorer' && explorerOpen;
     const className = cn(
       'group relative flex h-12 w-12 items-center justify-center transition-colors',
-      active ? 'text-fg' : 'text-muted hover:text-fg',
+      active ? 'text-fg' : 'text-muted hover:text-sub',
     );
     const content = (
       <>
         {'href' in item && active && (
           <motion.span
             layoutId="activity-indicator"
-            className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-accent"
-            transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+            className="absolute inset-y-0 left-0 w-0.5 bg-fg"
+            transition={quick}
           />
-        )}
-        {'action' in item && item.action === 'explorer' && active && (
-          <span className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-fg/70" />
         )}
         <item.Icon size={22} aria-hidden />
         <span
           role="tooltip"
-          className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-md border border-line bg-sidebar px-2 py-1 text-xs whitespace-nowrap text-fg opacity-0 shadow-lg transition-opacity group-hover:opacity-100 md:block"
+          className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-md border border-line-strong bg-card px-2 py-1 text-xs whitespace-nowrap text-fg opacity-0 transition-opacity group-hover:opacity-100 md:block"
         >
           {item.label}
         </span>
@@ -106,7 +104,7 @@ export function ActivityBar() {
   return (
     <nav
       aria-label="Activity bar"
-      className="z-20 flex w-12 shrink-0 flex-col justify-between border-r border-line bg-activity"
+      className="z-20 hidden w-12 shrink-0 flex-col justify-between border-r border-line bg-deep md:flex"
     >
       <div className="flex flex-col">{topItems.map(renderItem)}</div>
       <div className="flex flex-col">{bottomItems.map(renderItem)}</div>

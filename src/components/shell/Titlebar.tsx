@@ -2,88 +2,99 @@
 
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { VscArrowLeft, VscArrowRight, VscLayoutSidebarLeft, VscSearch } from 'react-icons/vsc';
+import {
+  VscArrowLeft,
+  VscArrowRight,
+  VscChevronDown,
+  VscLayoutSidebarLeft,
+  VscSearch,
+} from 'react-icons/vsc';
 
 import { findFile } from '@/content/files';
 import { profile } from '@/content/profile';
 import { cn } from '@/lib/cn';
-import { useShell } from './ShellProvider';
-import { Kbd } from '@/components/ui/Kbd';
 import { useModKey } from '@/lib/useModKey';
+import { useShell } from './ShellProvider';
 
 const menus = ['File', 'Edit', 'Selection', 'View', 'Go', 'Run', 'Terminal', 'Help'];
+const iconButton = 'rounded p-1 text-sub transition-colors hover:bg-raised hover:text-fg';
 
 export function Titlebar() {
   const pathname = usePathname();
-  const { openPalette, toggleExplorer, explorerOpen } = useShell();
+  const { openPalette, toggleExplorer, explorerOpen, drawerOpen } = useShell();
   const file = findFile(pathname);
   const modKey = useModKey();
 
   return (
-    <header className="relative z-30 flex h-9 shrink-0 items-center gap-2 border-b border-line bg-titlebar px-3 text-[13px] select-none">
-      <Image src="/logos/vscode_icon.svg" alt="" width={16} height={16} priority />
-      <nav aria-label="Menu" className="hidden items-center text-muted min-[1360px]:flex">
+    <header className="relative z-30 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-deep px-4 text-[13px] text-sub select-none md:h-9 md:px-3.5">
+      <Image src="/logos/vscode_icon.svg" alt="" width={17} height={17} priority />
+
+      <button
+        type="button"
+        onClick={toggleExplorer}
+        aria-expanded={drawerOpen}
+        className="flex h-11 items-center gap-1.5 text-sm text-fg md:hidden"
+      >
+        <span className="sr-only">Browse files, current file: </span>
+        {file?.name ?? 'Files'}
+        <VscChevronDown className="text-muted" aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => openPalette('files')}
+        aria-label="Search"
+        className="-mr-3 ml-auto grid size-11 place-items-center md:hidden"
+      >
+        <VscSearch size={18} aria-hidden />
+      </button>
+
+      <div aria-hidden className="hidden items-center gap-5 min-[1360px]:flex">
         {menus.map((menu) => (
-          <span
-            key={menu}
-            className="cursor-default rounded px-2 py-0.5 hover:bg-hover hover:text-fg"
-          >
+          <span key={menu} className="cursor-default">
             {menu}
           </span>
         ))}
-      </nav>
+      </div>
 
-      <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
-        <div className="hidden items-center gap-1 text-muted sm:flex">
-          <button
-            type="button"
-            onClick={() => history.back()}
-            aria-label="Go back"
-            className="rounded p-1 hover:bg-hover hover:text-fg"
-          >
-            <VscArrowLeft />
-          </button>
-          <button
-            type="button"
-            onClick={() => history.forward()}
-            aria-label="Go forward"
-            className="rounded p-1 hover:bg-hover hover:text-fg"
-          >
-            <VscArrowRight />
-          </button>
-        </div>
+      <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 md:flex">
+        <button
+          type="button"
+          onClick={() => history.back()}
+          aria-label="Go back"
+          className={iconButton}
+        >
+          <VscArrowLeft aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => history.forward()}
+          aria-label="Go forward"
+          className={iconButton}
+        >
+          <VscArrowRight aria-hidden />
+        </button>
         <button
           type="button"
           onClick={() => openPalette('files')}
-          className="group flex h-6 w-[min(52vw,26rem)] items-center gap-2 rounded-md border border-line bg-editor/60 px-2.5 text-xs text-muted transition-colors hover:border-accent/50 hover:text-fg"
+          className="flex h-6 w-[min(44vw,26rem)] items-center gap-2 rounded-md border border-line bg-card px-2.5 transition-colors hover:border-line-strong hover:text-fg"
         >
-          <VscSearch className="shrink-0" />
+          <VscSearch className="shrink-0" aria-hidden />
           <span className="truncate">
             {profile.handle} — {file?.name ?? 'search files'}
           </span>
-          <Kbd className="ml-auto hidden sm:inline-flex">{modKey}K</Kbd>
+          <kbd className="ml-auto shrink-0 font-mono text-xs text-muted">{modKey}K</kbd>
         </button>
       </div>
 
-      <div className="ml-auto flex items-center gap-3">
-        <button
-          type="button"
-          onClick={toggleExplorer}
-          aria-label="Toggle explorer"
-          aria-pressed={explorerOpen}
-          className={cn(
-            'hidden rounded p-1 hover:bg-hover md:block',
-            explorerOpen ? 'text-fg' : 'text-muted',
-          )}
-        >
-          <VscLayoutSidebarLeft />
-        </button>
-        <div className="flex items-center gap-2" aria-hidden>
-          <span className="size-3 rounded-full bg-[#febc2e]" />
-          <span className="size-3 rounded-full bg-[#28c840]" />
-          <span className="size-3 rounded-full bg-[#ff5f57]" />
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={toggleExplorer}
+        aria-label="Toggle explorer"
+        aria-pressed={explorerOpen}
+        className={cn(iconButton, 'ml-auto hidden md:block', explorerOpen && 'text-fg')}
+      >
+        <VscLayoutSidebarLeft aria-hidden />
+      </button>
     </header>
   );
 }

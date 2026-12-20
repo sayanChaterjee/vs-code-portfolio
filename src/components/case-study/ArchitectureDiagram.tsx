@@ -5,7 +5,7 @@ import { useId, useRef, useState } from 'react';
 
 import { useShell } from '@/components/shell/ShellProvider';
 import type { Diagram, DiagramNode, NodeKind } from '@/content/caseStudies';
-import { cn } from '@/lib/cn';
+import { ease } from '@/lib/motion';
 
 const NODE_W = 182;
 const NODE_H = 66;
@@ -15,7 +15,7 @@ const PAD = 12;
 
 const kindColor: Record<NodeKind, string> = {
   client: 'var(--syn-var)',
-  edge: 'var(--accent)',
+  edge: 'var(--sub)',
   service: 'var(--syn-fn)',
   store: 'var(--syn-type)',
   stream: 'var(--syn-keyword)',
@@ -120,18 +120,18 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
   const show = inView || reduce;
 
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-editor">
-      <div className="flex items-center justify-between border-b border-line bg-sidebar px-4 py-2 font-mono text-[11px] text-muted">
-        <span>architecture.svg</span>
-        <span className="hidden md:inline">hover or tab to a node to trace it</span>
-        <span className="md:hidden">swipe to explore →</span>
+    <figure className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="flex h-11 items-center justify-between border-b border-line px-4 text-[13px] text-muted md:px-5">
+        <span className="font-mono text-fg">architecture.svg</span>
+        <span className="hidden md:inline">Hover or tab to a node to trace it</span>
+        <span className="md:hidden">Swipe to explore</span>
       </div>
 
       <div className="[scrollbar-width:thin] overflow-x-auto">
         <svg
           ref={ref}
           viewBox={`0 0 ${width} ${height}`}
-          className="block h-auto w-full min-w-[720px] p-4 font-mono"
+          className="block h-auto w-full min-w-[720px] p-4 font-mono max-md:min-w-[1040px]"
           role="group"
           aria-label={alt}
           onPointerLeave={() => setFocus(null)}
@@ -148,12 +148,7 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
             >
               <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
             </marker>
-            <pattern id={`${markerId}-grid`} width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="var(--line)" />
-            </pattern>
           </defs>
-
-          <rect width={width} height={height} fill={`url(#${markerId}-grid)`} opacity="0.6" />
 
           {edges.map((edge) => {
             const lit = edgeLit(edge.from.id, edge.to.id);
@@ -161,41 +156,30 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
               <g
                 key={edge.key}
                 aria-hidden
-                className="transition-opacity duration-300"
+                className="transition-opacity duration-150"
                 style={{ opacity: lit ? 1 : 0.12 }}
               >
                 <motion.path
                   d={edge.d}
                   fill="none"
-                  stroke={focus && lit ? kindColor[edge.from.kind] : 'var(--muted)'}
+                  stroke={focus && lit ? 'var(--accent)' : 'var(--muted)'}
                   strokeOpacity={focus && lit ? 0.9 : 0.55}
                   strokeWidth={1.5}
                   strokeDasharray={edge.async ? '5 5' : undefined}
                   markerEnd={`url(#${markerId}-arrow)`}
-                  className={cn(edge.async && show && !reduce && 'animate-dash')}
                   initial={
                     reduce ? false : edge.async ? { opacity: 0 } : { pathLength: 0, opacity: 0 }
                   }
                   animate={
                     show ? (edge.async ? { opacity: 1 } : { pathLength: 1, opacity: 1 }) : undefined
                   }
-                  transition={{ duration: 0.7, delay: 0.5 + edge.i * 0.07, ease: 'easeInOut' }}
+                  transition={{ duration: 0.5, delay: 0.2 + edge.i * 0.03, ease }}
                 />
-                {!edge.async && show && !reduce && (
-                  <circle r="3" fill={kindColor[edge.from.kind]} opacity="0.9">
-                    <animateMotion
-                      dur={`${2.4 + (edge.i % 3) * 0.5}s`}
-                      begin={`${1.4 + edge.i * 0.25}s`}
-                      repeatCount="indefinite"
-                      path={edge.d}
-                    />
-                  </circle>
-                )}
                 {edge.label && (
                   <motion.g
                     initial={reduce ? false : { opacity: 0 }}
                     animate={show ? { opacity: 1 } : undefined}
-                    transition={{ delay: 1 + edge.i * 0.07 }}
+                    transition={{ delay: 0.4 + edge.i * 0.03 }}
                   >
                     <rect
                       x={edge.mid.x - edge.label.length * 3.9 - 6}
@@ -203,7 +187,7 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
                       width={edge.label.length * 7.8 + 12}
                       height={20}
                       rx={4}
-                      fill="var(--editor)"
+                      fill="var(--card)"
                       stroke="var(--line)"
                     />
                     <text
@@ -237,7 +221,11 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
                 className="cursor-default outline-none [&:focus-visible>rect:first-child]:stroke-[2.5]"
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 animate={show ? { opacity: lit ? 1 : 0.3, y: 0 } : undefined}
-                transition={{ duration: 0.45, delay: node.col * 0.12 + i * 0.02 }}
+                transition={{
+                  duration: 0.4,
+                  delay: focus === null ? node.col * 0.06 + i * 0.02 : 0,
+                  ease,
+                }}
               >
                 <rect
                   x={x}
@@ -245,16 +233,15 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
                   width={NODE_W}
                   height={NODE_H}
                   rx={10}
-                  fill="var(--sidebar)"
-                  stroke={color}
-                  strokeOpacity={focus === node.id ? 1 : 0.55}
-                  strokeWidth={focus === node.id ? 2 : 1.25}
+                  fill="var(--editor)"
+                  stroke={focus === node.id ? 'var(--accent)' : 'var(--line-strong)'}
+                  strokeWidth={focus === node.id ? 2 : 1}
                 />
                 <rect x={x} y={y + 14} width={3} height={NODE_H - 28} rx={1.5} fill={color} />
-                <text x={x + 16} y={y + 29} fontSize="17" fontWeight="600" fill="var(--fg-strong)">
+                <text x={x + 16} y={y + 29} fontSize="18" fill="var(--fg)">
                   {node.label}
                 </text>
-                <text x={x + 16} y={y + 50} fontSize="13.5" fill="var(--muted)">
+                <text x={x + 16} y={y + 50} fontSize="14" fill="var(--muted)">
                   {node.detail}
                 </text>
               </motion.g>
@@ -263,8 +250,8 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
         </svg>
       </div>
 
-      <figcaption className="space-y-3 border-t border-line px-4 py-3">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[11px] text-muted">
+      <figcaption className="space-y-3 border-t border-line px-4 py-4 md:px-5">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted">
           {kinds.map((kind) => (
             <li key={kind} className="flex items-center gap-1.5">
               <span className="size-2 rounded-sm" style={{ background: kindColor[kind] }} />
@@ -292,7 +279,7 @@ export function ArchitectureDiagram({ diagram, alt, caption }: ArchitectureDiagr
             Async
           </li>
         </ul>
-        <p className="text-sm leading-relaxed text-muted">{caption}</p>
+        <p className="text-[15px] leading-[23px] text-sub">{caption}</p>
       </figcaption>
     </figure>
   );
