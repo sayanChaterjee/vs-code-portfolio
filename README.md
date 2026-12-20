@@ -9,7 +9,7 @@ your cursor.
 ## Features
 
 - **Editor shell:** titlebar with a command-center search, activity bar, collapsible explorer
-  closable tabs, breadcrumbs, a line-number gutter, and a status bar with live `Ln, Col` and
+  closable tabs, breadcrumbs, a line-number gutter, a clickable minimap and a status bar with live `Ln, Col` and
   local time. Phones get a bottom bar, with the full file list behind the file name.
 - **Command palette:** <kbd>⌘/Ctrl K</kbd> or <kbd>⌘/Ctrl P</kbd> to search files and
   commands together. Type `>` or press <kbd>⌘/Ctrl Shift P</kbd> for commands only, such as copying the email or opening GitHub.
@@ -21,6 +21,7 @@ your cursor.
 - **Motion:** short entrances, bars that grow into place and a diagram that draws itself. All
   of it respects `prefers-reduced-motion`.
 - **Project previews:** each project opens a viewer with its demo video and screenshots.
+  Muted demos play in view on the home page and in case studies.
 - **Case studies:** `docs/case-studies/*.md` open as tabs on `/projects/<slug>`, with an
   animated architecture diagram you can hover to trace, ADR-style decisions, before/after
   results, failure tests and a diff-styled "what broke" log.
@@ -61,7 +62,7 @@ npm run dev        # http://localhost:3000
 All copy lives in [`src/content`](src/content). Components never hard-code it.
 
 - [`profile.ts`](src/content/profile.ts): name, role, socials, achievements, focus areas.
-- [`skills.ts`](src/content/skills.ts): skill names grouped by category.
+- [`skills.ts`](src/content/skills.ts): skills grouped by category, with single-colour icons from react-icons.
 - [`measured.ts`](src/content/measured.ts): the before/after numbers on the home page.
 - [`projects.ts`](src/content/projects.ts): the projects, their highlights and media.
   Demo clips and screenshots live in `public/projects/<slug>/` (a `demo.mp4`, an optional

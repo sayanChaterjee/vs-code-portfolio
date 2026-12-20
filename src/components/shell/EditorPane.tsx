@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
+import { Minimap } from './Minimap';
 import { useShell } from './ShellProvider';
 
 const LINE_HEIGHT = 24;
@@ -84,6 +85,8 @@ export function EditorPane({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
+
+      <Minimap lineCount={lineCount} />
     </div>
   );
 }

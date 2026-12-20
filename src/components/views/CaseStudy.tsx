@@ -170,8 +170,8 @@ export function CaseStudy({ study, project, sibling }: CaseStudyProps) {
         <Metrics metrics={study.metrics} />
       </div>
 
-      <div className="mt-16 grid grid-cols-1 gap-10 @[60rem]:grid-cols-[9.5rem_minmax(0,1fr)]">
-        <aside className="hidden @[60rem]:block">
+      <div className="mt-16 grid grid-cols-1 gap-10 @[56rem]:grid-cols-[9.5rem_minmax(0,1fr)]">
+        <aside className="hidden @[56rem]:block">
           <Outline sections={sections} />
         </aside>
 

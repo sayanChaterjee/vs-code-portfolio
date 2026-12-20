@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { VscArrowRight, VscCloudDownload } from 'react-icons/vsc';
 
+import { AutoplayVideo } from '@/components/ui/AutoplayVideo';
 import { MeasuredDiff } from '@/components/ui/MeasuredDiff';
 import { Page } from '@/components/ui/Page';
 import { highlights } from '@/content/measured';
@@ -18,7 +19,7 @@ export function Hero() {
     <Page>
       <div className="grid gap-y-8 @[52rem]:grid-cols-[minmax(0,1fr)_264px] @[52rem]:gap-x-12 @[52rem]:gap-y-12">
         <header>
-          <h1 className="text-[44px] leading-[1.09] tracking-[-0.02em] @lg:text-[56px] @[52rem]:whitespace-nowrap @[60rem]:text-[68px] @[60rem]:leading-[1.06]">
+          <h1 className="text-[44px] leading-[1.09] tracking-[-0.02em] @lg:text-[56px] @[52rem]:whitespace-nowrap @[56rem]:text-[68px] @[56rem]:leading-[1.06]">
             {profile.firstName} <br className="@lg:hidden" />
             {profile.lastName}
           </h1>
@@ -74,13 +75,17 @@ export function Hero() {
                     i === 0 ? '@2xl:aspect-[16/9]' : '@2xl:aspect-[403/317]',
                   )}
                 >
-                  <Image
-                    src={project.media.cover.src}
-                    alt={project.media.cover.alt}
-                    fill
-                    sizes="(min-width: 1120px) 36rem, 100vw"
-                    className="object-cover object-top"
-                  />
+                  {project.media.video ? (
+                    <AutoplayVideo {...project.media.video} />
+                  ) : (
+                    <Image
+                      src={project.media.cover.src}
+                      alt={project.media.cover.alt}
+                      fill
+                      sizes="(min-width: 1120px) 36rem, 100vw"
+                      className="object-cover object-top"
+                    />
+                  )}
                 </span>
                 <span className="mt-4 flex items-center justify-between text-[22px] leading-7">
                   {project.name}
