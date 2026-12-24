@@ -471,7 +471,7 @@ export const caseStudies: readonly CaseStudy[] = [
       'Upload a resume and get evidenced skills, each traced to the line it came from, the gap to a target role, the shortest realistic path there and a week-by-week learning plan. Every number below comes from a script in the repository.',
     role: 'Solo: data pipeline, API, agent, frontend',
     timeline: 'Oct 2026 – present',
-    scope: 'Turborepo monorepo · 320 tests · 7 eval reports, including a public benchmark',
+    scope: 'Turborepo monorepo · 321 tests · 7 eval reports, including a public benchmark',
     metrics: [
       {
         value: 19261,
