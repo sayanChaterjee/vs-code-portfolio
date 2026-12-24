@@ -36,8 +36,8 @@ export const highlights: readonly Measurement[] = [
     label: 'Valid learning plans',
     note: 'CareerPath',
     before: 0,
-    after: 8,
+    after: 24,
     beforeText: '0 of 8, one prompt',
-    afterText: '8 of 8, agent',
+    afterText: '24 of 24, agent',
   },
 ];

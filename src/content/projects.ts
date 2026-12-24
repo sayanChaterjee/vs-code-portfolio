@@ -93,19 +93,38 @@ export const projects: readonly Project[] = [
     ],
     points: [
       'Hybrid LLM + keyword skill extraction with schema-validated JSON, processed asynchronously on a Redis-backed job queue.',
-      'A 19,335-skill taxonomy merged from ESCO, O*NET, Wikidata and Stack Overflow, with 113,417 aliases.',
-      'Career paths ranked over a weighted role graph with recursive SQL, at 6.3 ms p95 per query.',
-      'A tool-calling agent with a validator writes week-by-week learning plans; the API serves 400 reads/s at 25 ms p95.',
+      'A 19,261-skill taxonomy merged from ESCO, O*NET, Wikidata and Stack Overflow, with 113,364 aliases and 74 reviewed duplicates merged.',
+      'Skill matching measured on a public benchmark: precision 51.5% → 60.7% with thresholds chosen on validation data; an LLM reranker, public move counts and JobBERT-v2 were tested and rejected with numbers.',
+      'Career paths ranked over a weighted role graph with recursive SQL, at 5.2 ms p95 per query.',
+      'A tool-calling agent with a validator writes week-by-week learning plans (24 of 24 valid over three runs); the API serves 400 reads/s at 25 ms p95.',
     ],
     live: 'https://career-path-eight-eta.vercel.app',
     repo: CAREERPATH_REPO_URL,
     media: {
-      cover: { src: '/projects/careerpath/poster.jpg', alt: 'CareerPath home page' },
+      cover: { src: '/projects/careerpath/home.jpg', alt: 'CareerPath home page' },
       video: {
         mp4: '/projects/careerpath/demo.mp4',
         webm: '/projects/careerpath/demo.webm',
         poster: '/projects/careerpath/poster.jpg',
       },
+      gallery: [
+        {
+          src: '/projects/careerpath/profile.jpg',
+          alt: 'CareerPath profile: the current role, each skill highlighted on the resume line that proves it, and suggested next moves',
+        },
+        {
+          src: '/projects/careerpath/role.jpg',
+          alt: 'Routes from Backend Developer to Software Architect, with the strength of each move and how much of each role is covered',
+        },
+        {
+          src: '/projects/careerpath/plan.jpg',
+          alt: 'Skills the target role needs and the week-by-week learning plan, with suggested changes to ask for',
+        },
+        {
+          src: '/projects/careerpath/home.jpg',
+          alt: 'CareerPath home page with an example resume and the skills each line proves',
+        },
+      ],
     },
   },
 ];

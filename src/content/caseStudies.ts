@@ -471,22 +471,22 @@ export const caseStudies: readonly CaseStudy[] = [
       'Upload a resume and get evidenced skills, each traced to the line it came from, the gap to a target role, the shortest realistic path there and a week-by-week learning plan. Every number below comes from a script in the repository.',
     role: 'Solo: data pipeline, API, agent, frontend',
     timeline: 'Oct 2026 – present',
-    scope: 'Turborepo monorepo · 272 tests · 8 phases, each with its own eval',
+    scope: 'Turborepo monorepo · 320 tests · 7 eval reports, including a public benchmark',
     metrics: [
       {
-        value: 19335,
+        value: 19261,
         label: 'skills in the taxonomy',
-        detail: '113,417 aliases from ESCO, O*NET, Wikidata and Stack Overflow',
+        detail: '113,364 aliases from ESCO, O*NET, Wikidata and Stack Overflow',
       },
       {
-        value: 91.9,
+        value: 60.7,
         decimals: 1,
         suffix: '%',
-        label: 'extraction F1',
-        detail: 'hybrid LLM + keyword on 8 resumes, 0% unsupported quotes',
+        label: 'matching precision',
+        detail: 'public TechWolf benchmark, held-out test; 51.5% before',
       },
       {
-        value: 6.3,
+        value: 5.2,
         decimals: 1,
         suffix: ' ms',
         label: 'path query p95',
@@ -593,7 +593,7 @@ export const caseStudies: readonly CaseStudy[] = [
       },
       {
         title: 'Gap and paths',
-        body: 'The gap groups alternatives so one is enough and credits narrower skills toward broader ones. Paths come from a recursive SQL query over real career moves, p50 under 3 ms.',
+        body: 'The gap groups alternatives so one is enough and credits narrower skills toward broader ones. Paths come from a recursive SQL query over a weighted graph of career moves, p50 under 3 ms.',
       },
       {
         title: 'Agent, then validator',
@@ -617,10 +617,14 @@ export const caseStudies: readonly CaseStudy[] = [
         context:
           'Resumes name the same skill in many ways, but a loose match invents skills: “Grafana” is not “Grafana Loki”.',
         choice:
-          'Try an exact alias, then trigram similarity of at least 0.6, then the nearest embedding at 0.82 or above, only for what the earlier tiers missed. A trigram match is refused if one name contains the other, and anything left stays unmatched.',
+          'Try an exact alias, then trigram similarity of at least 0.8, then the nearest gte-small embedding at 0.92 or above, only for what the earlier tiers missed. Thresholds and the embedding model were chosen on the validation files of a public benchmark (TechWolf, ESCO-labelled job-posting sentences), and the test files were scored once.',
         tradeoff:
-          'Unmatched mentions show what the taxonomy lacks. Both thresholds were set on the same 8 resumes used for the eval, so its scores are optimistic until they are tuned on separate data.',
-        rejected: ['Forcing every mention to its nearest skill', 'Splitting names into words'],
+          'Precision 51.5% → 60.7% and recall 27.2% → 37.1% on the held-out test. Merging 74 reviewed duplicate skills helped as much as any threshold. The matcher still misses many skills: it prefers no answer to a wrong one.',
+        rejected: [
+          'Forcing every mention to its nearest skill',
+          'An LLM reranker: lost on validation with gpt-oss-20b and -120b, tied with Gemini',
+          'JobBERT-v2 for titles: +190 MB, over the 512 MB server',
+        ],
       },
       {
         ref: 'Graph',
@@ -628,7 +632,7 @@ export const caseStudies: readonly CaseStudy[] = [
         context: 'About 50 roles and ~300 career moves: a small graph.',
         choice:
           'Paths are a recursive SQL query, benchmarked against precomputed all-pairs paths, in the database that already holds everything else. Each move costs −ln(strength), so the cheapest path is the one whose strengths multiply to the highest value.',
-        tradeoff: '6.3 ms p95 and one fewer system to run. A much larger graph would revisit this.',
+        tradeoff: '5.2 ms p95 and one fewer system to run. A much larger graph would revisit this.',
         rejected: ['Neo4j: another system for 2,070 role pairs'],
       },
       {
@@ -647,7 +651,7 @@ export const caseStudies: readonly CaseStudy[] = [
         choice:
           'The model calls tools for the data it needs and submits a plan. Code rejects anything ungrounded and the model repairs it; the AI SDK is only the provider layer.',
         tradeoff:
-          '8/8 valid plans with 0 grounding errors, and every line is explainable. More tokens per plan than one shot.',
+          '24 of 24 valid plans over three paced runs, against 20 of 24 for a draft-and-repair pipeline, at about 2.3 times the calls. It does not schedule more essentials than draft + repair: an earlier lead did not hold up when rerun.',
         rejected: ['One-shot prompting', 'LangGraph: deferred to v2 for approvals'],
       },
       {
@@ -686,7 +690,7 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     results: {
       intro:
-        'Each method was compared with a baseline on the same data. Samples are small (8 fictional resumes, 40 anonymised career histories), so read these as evidence for design choices, not benchmarks.',
+        'Each method was compared with a baseline on the same data, with choices made on validation data and the test split scored once. Skill matching uses a public benchmark; the rest uses small samples (8 fictional resumes, 40 anonymised career histories), so read those as evidence for design choices.',
       items: [
         {
           label: 'API reads at 400/s, p95',
@@ -697,40 +701,40 @@ export const caseStudies: readonly CaseStudy[] = [
           afterLabel: '24.8 ms',
         },
         {
+          label: 'Skill matching precision, public benchmark',
+          before: 51.5,
+          after: 60.7,
+          unit: '%',
+          higherIsBetter: true,
+          beforeLabel: '51.5%',
+          afterLabel: '60.7%',
+        },
+        {
           label: 'Valid learning plans',
           before: 0,
-          after: 8,
-          unit: '/8',
+          after: 100,
+          unit: '%',
           higherIsBetter: true,
           beforeLabel: '0/8 one-shot',
-          afterLabel: '8/8 agent',
+          afterLabel: '24/24 agent',
         },
         {
           label: 'Next move, hit@3 (Jaccard-similarity baseline)',
-          before: 21.2,
-          after: 36.4,
+          before: 18.2,
+          after: 39.4,
           unit: '%',
           higherIsBetter: true,
-          beforeLabel: '21.2% hit@3',
-          afterLabel: '36.4% hit@3',
-        },
-        {
-          label: 'Essentials scheduled',
-          before: 60,
-          after: 94,
-          unit: '%',
-          higherIsBetter: true,
-          beforeLabel: '60% rule-based',
-          afterLabel: '94%',
+          beforeLabel: '18.2% hit@3',
+          afterLabel: '39.4% hit@3',
         },
         {
           label: 'Right current role first',
-          before: 9.1,
-          after: 65.9,
+          before: 6.8,
+          after: 67.0,
           unit: '%',
           higherIsBetter: true,
-          beforeLabel: '9.1% skills only',
-          afterLabel: '65.9%',
+          beforeLabel: '6.8% skills only',
+          afterLabel: '67.0%',
         },
       ],
       note: 'Many differences between methods sit inside their 95% intervals. The full reports give them:',
@@ -767,8 +771,8 @@ export const caseStudies: readonly CaseStudy[] = [
       },
       {
         title: 'Skills barely identify a role',
-        found: 'Guessing the current role from skills alone was right first only 9.1% of the time.',
-        fix: 'Rank by job title first with skills as support (65.9%), and ask the user when unsure.',
+        found: 'Guessing the current role from skills alone was right first only 6.8% of the time.',
+        fix: 'Rank by job title first with skills as support (67.0%), and ask the user when unsure.',
       },
       {
         title: '789 ms at 400 reads/s',
@@ -781,9 +785,22 @@ export const caseStudies: readonly CaseStudy[] = [
           '"Too many states for serving": the schema’s length limits were too complex for the fallback model.',
         fix: 'Every provider gets the schema without limits, and the server enforces them instead.',
       },
+      {
+        title: 'The career graph was not a forecast',
+        found:
+          'On 117 real job moves from the public JobHop dataset, the hand-built graph ranked the actual next role in its top 3 only 11.6% of the time, below plain popularity (28.2%).',
+        fix: 'Most real moves are lateral or step down, which the graph leaves out on purpose. The app now calls them suggested next moves, not common ones.',
+      },
+      {
+        title: 'A switch that would have run the losing model',
+        found:
+          'Turning the LLM reranker on would have reused the extraction models, so production would have reranked with the model that lost on validation.',
+        fix: 'A separate RERANK_PROVIDER setting picks the reranking model. The reranker stays off, since no model beat the plain threshold beyond noise.',
+      },
     ],
     next: [
-      'Grow the eval sets beyond 8 resumes and 40 histories, with reviewers outside the build process.',
+      'Grow the eval sets beyond 8 resumes and 40 histories, with reviewers outside the build process; the next-role numbers rest on 33 held-out moves.',
+      'A title encoder trained on job titles, such as JobBERT-v2, once the server has the memory for it.',
       'LangGraph for plan approvals, deferred from v1 on purpose.',
       'Skill validation from quizzes and GitHub activity, not only resume text.',
       'A manager and staffing view over many profiles.',
