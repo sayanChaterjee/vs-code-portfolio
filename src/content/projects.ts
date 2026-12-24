@@ -45,7 +45,7 @@ export const projects: readonly Project[] = [
       'Four TypeScript microservices (gateway, identity, code, contest) with separate databases for identity, code and contest, talking over Kafka with versioned event contracts, idempotent consumers and a dead-letter topic.',
       'Gateway p95 latency cut 85% (224 → 34 ms) with a Redis session cache that is cleared explicitly, so bans apply immediately rather than when a cache entry expires.',
       'Cut autosave p95 from 1.78 s to ~195 ms and MongoDB queries 9.7× for 100 simulated users by removing a database read from every save, caching sessions in Redis and fixing a gateway memory leak.',
-      'Failure-injection tests under load: a Redis outage went from 100% save failures to ≤10% via MongoDB fallbacks.',
+      'Failure-injection tests under load: a Redis outage went from 100% save failures to none, via MongoDB fallbacks and an in-memory session cache.',
       'Timed contests with per-contest judges, rubric scoring, published rankings and CSV export.',
     ],
     live: 'https://browser-editor-cyan.vercel.app',

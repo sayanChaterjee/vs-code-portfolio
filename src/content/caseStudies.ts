@@ -98,7 +98,7 @@ export const caseStudies: readonly CaseStudy[] = [
       'A browser-based HTML/CSS/JS editor with live preview and timed coding contests. I rebuilt its backend as four event-driven services, then load-tested and broke it on purpose until the numbers held.',
     role: 'Solo: design, backend, frontend, infra',
     timeline: 'Jan – Mar 2026',
-    scope: '4 services · 16 ADRs · 222 automated tests · 65-check smoke test',
+    scope: '4 services · 16 ADRs · 227 automated tests · 65-check smoke test',
     metrics: [
       {
         value: 85,
@@ -373,12 +373,14 @@ export const caseStudies: readonly CaseStudy[] = [
         },
         {
           failure: 'contest-service',
-          effect: 'Only contest calls fail, and quickly. Editing and saving are unaffected.',
+          effect:
+            'Only contest calls fail, and quickly. Editing and saving are unaffected. After a restart, calls fail for up to 10 s until the circuit breaker tries again.',
         },
         { failure: 'identity-service', effect: 'Signed-in users keep working on cached sessions.' },
         {
           failure: 'Redis',
-          effect: 'Reads and saves fall back to MongoDB: 0.3–10% errors instead of 98–100%.',
+          effect:
+            'No errors: reads and saves fall back to MongoDB, and the gateway keeps sessions in memory. The first run had 98–100% errors.',
         },
       ],
     },
@@ -424,7 +426,7 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         title: 'Redis down, code-service hung',
         found: 'The failure test showed saves stuck waiting on Redis: 98–100% errors.',
-        fix: 'Writes go through to MongoDB and reads skip the cache. A contentUpdatedAt check stops stale buffers from overwriting newer content when Redis returns.',
+        fix: 'Writes go through to MongoDB and reads skip the cache. A contentUpdatedAt check stops stale buffers from overwriting newer content when Redis returns. The gateway keeps sessions in memory for 30 s. The re-run had no errors.',
       },
       {
         title: 'Errors that hid the reason',
